@@ -19,6 +19,6 @@ public sealed class GlobalExceptionHandler(
         ArgumentNullException.ThrowIfNull(exception);
 
         logger.LogError(exception, "Unhandled exception surfaced from {Source}.", source);
-        snackbar.Show("An unexpected error occurred. The details have been logged.");
+        snackbar.Show("Произошла ошибка. Подробности записаны в журнал.");
     }
 }

@@ -1,3 +1,7 @@
+using System.IO;
+using System.Text;
+using Domain;
+using Infrastructure.Storage;
 using Shouldly;
 using UI.Wysiwyg;
 using Xunit;
@@ -34,5 +38,57 @@ public sealed class FlowDocumentRoundTripTests
     public void RoundTrip_GivenEmptySourceText_IsEmpty_INV025()
     {
         StaThread.Run(() => new FlowDocumentRoundTrip().RoundTrip("").ShouldBe(""));
+    }
+
+    [Theory]
+    [InlineData(@"нефть \| газ")]
+    [InlineData(@"**нефть \| газ**")]
+    [InlineData(@"путь \\\| значение")]
+    [InlineData(@"`А\|Б`")]
+    public void TableCell_WithLiteralPipe_RemainsOneCellAfterTwoSaves(string value)
+    {
+        var source = $"| Состав | Объём |\n| --- | --- |\n| {value} | 12 |";
+        StaThread.Run(() =>
+        {
+            var editor = new FlowDocumentRoundTrip();
+            var firstSave = editor.RoundTrip(source);
+            firstSave.ShouldBe(source);
+            editor.RoundTrip(firstSave).ShouldBe(firstSave);
+        });
+    }
+
+    [Fact]
+    public async Task RussianDocument_WithTableAndDiagram_ReopensAsUtf8AfterVisualEditing()
+    {
+        const string source = """
+            # Кириллица: Ёжик, нефть, пласт, скважина
+
+            | Этап | Результат |
+            | --- | --- |
+            | Отбор | нефть \| газ |
+
+            ```mermaid
+            flowchart TD
+                A[Отбор] --> B[Отчёт]
+            ```
+            """;
+        var path = Path.Combine(Path.GetTempPath(), $"Ёжик-{Guid.NewGuid():N}.md");
+        var canonical = source.ReplaceLineEndings("\n");
+        var store = new FileDocumentStore();
+        try
+        {
+            string captured = string.Empty;
+            StaThread.Run(() => captured = new FlowDocumentRoundTrip().RoundTrip(canonical));
+            captured.ShouldBe(canonical);
+            await store.SaveAsync(path, new MarkdownDocument(captured));
+            var bytes = await File.ReadAllBytesAsync(path);
+            new UTF8Encoding(false, true).GetString(bytes).ShouldBe(canonical);
+            var reopened = await store.LoadAsync(path);
+            StaThread.Run(() => new FlowDocumentRoundTrip().RoundTrip(reopened.Source.Text).ShouldBe(canonical));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 }

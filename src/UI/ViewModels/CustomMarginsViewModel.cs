@@ -117,9 +117,10 @@ public sealed class CustomMarginsViewModel : INotifyPropertyChanged
 
     private static bool TryParseInches(string text, out double units)
     {
-        var parsed = double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var inches);
+        var parsed = double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var inches)
+            || double.TryParse(text?.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out inches);
         units = inches * Inch;
-        return parsed;
+        return parsed && double.IsFinite(units);
     }
 
     private void SetMargin(ref string field, string value, [CallerMemberName] string? property = null)

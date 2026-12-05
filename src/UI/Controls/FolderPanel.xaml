@@ -133,7 +133,7 @@
                      SelectionBrush="{DynamicResource AccentBrush}"
                      BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
                      AutomationProperties.AutomationId="FileNameEditor"
-                     AutomationProperties.Name="New name" />
+                     AutomationProperties.Name="Новое имя" />
         </StackPanel>
         <HierarchicalDataTemplate.Triggers>
             <DataTrigger Binding="{Binding Kind}" Value="File">
@@ -205,22 +205,22 @@
         <Setter Property="ContextMenu">
             <Setter.Value>
                 <ContextMenu Style="{DynamicResource TabContextMenu}">
-                    <MenuItem Style="{DynamicResource CommandMenuEntry}" Header="New file"
-                              AutomationProperties.Name="New file"
+                    <MenuItem Style="{DynamicResource CommandMenuEntry}" Header="Новый файл"
+                              AutomationProperties.Name="Новый файл"
                               Command="{x:Static controls:FolderPanel.CreateFile}"
                               CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                    <MenuItem Style="{DynamicResource CommandMenuEntry}" Header="New folder"
-                              AutomationProperties.Name="New folder"
+                    <MenuItem Style="{DynamicResource CommandMenuEntry}" Header="Новая папка"
+                              AutomationProperties.Name="Новая папка"
                               Command="{x:Static controls:FolderPanel.CreateFolder}"
                               CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                     <Separator Visibility="{Binding PlacementTarget.IsFileSelected, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource FolderPanelFileActionVisibility}}" />
-                    <MenuItem Style="{DynamicResource CommandMenuEntry}" Header="Rename file"
-                              AutomationProperties.Name="Rename file"
+                    <MenuItem Style="{DynamicResource CommandMenuEntry}" Header="Переименовать файл"
+                              AutomationProperties.Name="Переименовать файл"
                               Visibility="{Binding PlacementTarget.IsFileSelected, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource FolderPanelFileActionVisibility}}"
                               Command="{x:Static controls:FolderPanel.EditFileName}"
                               CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                    <MenuItem Style="{DynamicResource CommandMenuEntry}" Header="Delete file"
-                              AutomationProperties.Name="Delete file"
+                    <MenuItem Style="{DynamicResource CommandMenuEntry}" Header="Удалить файл"
+                              AutomationProperties.Name="Удалить файл"
                               Visibility="{Binding PlacementTarget.IsFileSelected, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource FolderPanelFileActionVisibility}}"
                               Command="{Binding PlacementTarget.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                               CommandParameter="{Binding PlacementTarget.SelectedEntry, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />

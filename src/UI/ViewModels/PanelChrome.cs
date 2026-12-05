@@ -101,11 +101,11 @@ public sealed record AutoHideTab(DockablePanel Panel, string Title)
     /// <returns>The tab.</returns>
     public static AutoHideTab For(DockablePanel panel) => new(panel, panel switch
     {
-        DockablePanel.EditorPane => "Editor",
-        DockablePanel.SourcePanel => "Source",
-        DockablePanel.PreviewPanel => "Diagram Preview",
-        DockablePanel.FolderPanel => "Folder",
-        _ => "Outline",
+        DockablePanel.EditorPane => "Документ",
+        DockablePanel.SourcePanel => "Исходный текст",
+        DockablePanel.PreviewPanel => "Предпросмотр схемы",
+        DockablePanel.FolderPanel => "Папка",
+        _ => "Структура",
     });
 }
 

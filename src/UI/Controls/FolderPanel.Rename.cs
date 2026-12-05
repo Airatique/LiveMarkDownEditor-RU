@@ -41,7 +41,7 @@ public sealed partial class FolderPanel
     /// on a File, never a Folder, and only when there is a <see cref="RenameCommand"/> to commit to.
     /// </summary>
     public static RoutedUICommand EditFileName { get; } = new(
-        "Rename file",
+        "Переименовать файл",
         nameof(EditFileName),
         typeof(FolderPanel),
         [new KeyGesture(Key.F2)]);

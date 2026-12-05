@@ -186,7 +186,7 @@ public sealed class ExportViewModelTests
 
         await CreateExport().ExportHtmlAsync(CreateSession());
 
-        _picker.SuggestedHtmlExportName.ShouldBe("Untitled.html");
+        _picker.SuggestedHtmlExportName.ShouldBe("Без названия.html");
     }
 
     [Fact]
@@ -331,6 +331,6 @@ public sealed class ExportViewModelTests
 
         await CreateExport().ExportPdfAsync(CreateSession());
 
-        _picker.SuggestedPdfExportName.ShouldBe("Untitled.pdf");
+        _picker.SuggestedPdfExportName.ShouldBe("Без названия.pdf");
     }
 }

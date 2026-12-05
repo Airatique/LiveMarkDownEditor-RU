@@ -11,5 +11,5 @@ public sealed class MessageBoxRenameFileNotice : IRenameFileNotice
 {
     /// <inheritdoc />
     public void Explain(string reason) =>
-        MessageBox.Show(reason, "Rename file", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(reason, "Переименовать файл", MessageBoxButton.OK, MessageBoxImage.Warning);
 }

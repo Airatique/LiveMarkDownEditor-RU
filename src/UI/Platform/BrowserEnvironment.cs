@@ -19,7 +19,7 @@ namespace UI.Platform;
 public static class BrowserEnvironment
 {
     // Named for the app rather than the executable so it is recognisable in the user's profile.
-    private const string ProfileFolderName = "LiveMarkDownEditor";
+    private const string ProfileFolderName = "LiveMarkDownEditor-RU";
     private const string BrowserFolderName = "WebView2";
 
     // A Video Player plays because the reader asked it to (INV-069) — but the asking happens in the

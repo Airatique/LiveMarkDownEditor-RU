@@ -20,7 +20,7 @@ public sealed class FileSystemFileRenamer : IFileRenamer
         var target = Path.GetFullPath(newPath);
         if (!File.Exists(source))
         {
-            return Task.FromException(new FileNotFoundException("The file to rename does not exist.", source));
+            return Task.FromException(new FileNotFoundException("Файл для переименования не найден.", source));
         }
 
         try

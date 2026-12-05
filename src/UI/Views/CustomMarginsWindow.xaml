@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:UI.Controls"
-        Title="Custom margins"
+        Title="Настраиваемые поля"
         controls:DialogCloser.DialogResult="{Binding DialogResult}"
         Width="340" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
@@ -26,37 +26,37 @@
         </Grid.ColumnDefinitions>
 
         <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,0,0,10"
-                   Text="Margins are in inches, applied on screen and in print alike."
+                   Text="Поля указаны в дюймах. Эти размеры используются на экране и при печати."
                    Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
 
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="Top" VerticalAlignment="Center" Margin="0,0,8,8" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Сверху" VerticalAlignment="Center" Margin="0,0,8,8" />
         <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,12,8" Padding="4"
-                 AutomationProperties.Name="Top margin"
+                 AutomationProperties.Name="Верхнее поле"
                  controls:FocusOnVisible.Enabled="True"
                  Text="{Binding Top, UpdateSourceTrigger=PropertyChanged}" />
-        <TextBlock Grid.Row="1" Grid.Column="2" Text="Bottom" VerticalAlignment="Center" Margin="0,0,8,8" />
+        <TextBlock Grid.Row="1" Grid.Column="2" Text="Снизу" VerticalAlignment="Center" Margin="0,0,8,8" />
         <TextBox Grid.Row="1" Grid.Column="3" Margin="0,0,0,8" Padding="4"
-                 AutomationProperties.Name="Bottom margin"
+                 AutomationProperties.Name="Нижнее поле"
                  Text="{Binding Bottom, UpdateSourceTrigger=PropertyChanged}" />
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="Left" VerticalAlignment="Center" Margin="0,0,8,8" />
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Слева" VerticalAlignment="Center" Margin="0,0,8,8" />
         <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,12,8" Padding="4"
-                 AutomationProperties.Name="Left margin"
+                 AutomationProperties.Name="Левое поле"
                  Text="{Binding Left, UpdateSourceTrigger=PropertyChanged}" />
-        <TextBlock Grid.Row="2" Grid.Column="2" Text="Right" VerticalAlignment="Center" Margin="0,0,8,8" />
+        <TextBlock Grid.Row="2" Grid.Column="2" Text="Справа" VerticalAlignment="Center" Margin="0,0,8,8" />
         <TextBox Grid.Row="2" Grid.Column="3" Margin="0,0,0,8" Padding="4"
-                 AutomationProperties.Name="Right margin"
+                 AutomationProperties.Name="Правое поле"
                  Text="{Binding Right, UpdateSourceTrigger=PropertyChanged}" />
 
         <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0"
+            <Button Content="Отмена" IsCancel="True" Margin="0,0,8,0"
                     Style="{StaticResource DialogButton}"
-                    AutomationProperties.Name="Cancel"
+                    AutomationProperties.Name="Отмена"
                     Command="{Binding CancelCommand}" />
-            <Button Content="Apply" IsDefault="True"
+            <Button Content="Применить" IsDefault="True"
                     Style="{StaticResource PrimaryDialogButton}"
-                    AutomationProperties.Name="Apply"
+                    AutomationProperties.Name="Применить"
                     Command="{Binding AcceptCommand}" />
         </StackPanel>
     </Grid>

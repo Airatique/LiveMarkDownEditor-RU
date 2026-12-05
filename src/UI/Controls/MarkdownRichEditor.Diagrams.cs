@@ -98,8 +98,9 @@ public sealed partial class MarkdownRichEditor
     /// </summary>
     public void OpenDiagramBuilderAtCaret()
     {
-        var source = DiagramBuilder?.Build(MermaidDiagram.SourceAt(CaretPosition));
-        if (source is not null)
+        var previous = MermaidDiagram.SourceAt(CaretPosition);
+        var source = DiagramBuilder?.Build(previous);
+        if (source is not null && !string.Equals(source, previous, StringComparison.Ordinal))
         {
             InsertOrReplaceDiagramAtCaret(source);
         }

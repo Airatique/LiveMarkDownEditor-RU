@@ -48,14 +48,14 @@ public sealed partial class FolderPanel
     /// Available while a Folder Workspace is shown, there is a <see cref="NewFolderCommand"/> to commit
     /// to, and no name is already being edited.
     /// </summary>
-    public static RoutedUICommand CreateFolder { get; } = new("New folder", nameof(CreateFolder), typeof(FolderPanel));
+    public static RoutedUICommand CreateFolder { get; } = new("Новая папка", nameof(CreateFolder), typeof(FolderPanel));
 
     /// <summary>
     /// Opens New File's name editor at the top of the Save Folder's files: the start of New File
     /// (INV-086). Available while a Folder Workspace is shown, there is a <see cref="NewFileCommand"/> to
     /// commit to, and no name is already being edited.
     /// </summary>
-    public static RoutedUICommand CreateFile { get; } = new("New file", nameof(CreateFile), typeof(FolderPanel));
+    public static RoutedUICommand CreateFile { get; } = new("Новый файл", nameof(CreateFile), typeof(FolderPanel));
 
     /// <summary>
     /// The command run when an Entry Name is committed for New Folder, with a

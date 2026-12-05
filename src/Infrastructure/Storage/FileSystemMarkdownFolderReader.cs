@@ -35,7 +35,7 @@ public sealed class FileSystemMarkdownFolderReader(GitIgnoreChecker gitIgnore) :
         {
             // A root that is not there is raised (not silently empty), so Restore can tell a Folder
             // Workspace that has gone from one that is merely empty (INV-045).
-            throw new DirectoryNotFoundException($"Folder not found: {root}");
+            throw new DirectoryNotFoundException($"Папка не найдена: {root}");
         }
 
         await using var session = await gitIgnore.StartSessionAsync(root, cancellationToken).ConfigureAwait(false);
@@ -76,7 +76,7 @@ public sealed class FileSystemMarkdownFolderReader(GitIgnoreChecker gitIgnore) :
             {
                 if (!Directory.Exists(Absolute(root, folderPath)))
                 {
-                    throw new DirectoryNotFoundException($"Folder not found: {folderPath}");
+                    throw new DirectoryNotFoundException($"Папка не найдена: {folderPath}");
                 }
 
                 // Inside an Ignored Folder everything is Ignored already, so Git is not asked; each folder

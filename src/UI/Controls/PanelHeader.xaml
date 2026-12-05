@@ -42,10 +42,10 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource PanelHeaderButton}"
                                 Command="{TemplateBinding CloseCommand}"
                                 CommandParameter="{TemplateBinding CommandParameter}"
-                                AutomationProperties.Name="Close panel">
+                                AutomationProperties.Name="Закрыть панель">
                             <Button.ToolTip>
-                                <controls:CommandTip Heading="Close"
-                                                     Detail="Close this panel. Reopen it any time from the command bar's view controls." />
+                                <controls:CommandTip Heading="Закрыть"
+                                                     Detail="Закрыть панель. Её можно снова открыть в меню «Вид»." />
                             </Button.ToolTip>
                             <Path Width="11" Height="11" Stretch="Uniform" Fill="{x:Null}"
                                   Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.8"
@@ -56,10 +56,10 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource PanelHeaderButton}"
                                 Command="{TemplateBinding PinCommand}"
                                 CommandParameter="{TemplateBinding CommandParameter}"
-                                AutomationProperties.Name="Pin or unpin panel">
+                                AutomationProperties.Name="Закрепить или открепить панель">
                             <Button.ToolTip>
-                                <controls:CommandTip Heading="Pin"
-                                                     Detail="Unpin the panel to slide it away to the window's edge; pin it to dock it in place again." />
+                                <controls:CommandTip Heading="Закрепить"
+                                                     Detail="Открепите панель, чтобы скрыть её у края окна. Закрепите, чтобы она оставалась открытой." />
                             </Button.ToolTip>
                             <Path x:Name="PinIcon" Width="13" Height="13" Stretch="Uniform" Fill="{x:Null}"
                                   Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.8"

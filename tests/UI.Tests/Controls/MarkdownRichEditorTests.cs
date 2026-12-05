@@ -417,7 +417,7 @@ public sealed class MarkdownRichEditorTests
 
             // "Alpha", "Alpha body", and "## Alpha one" — three occurrences of the query.
             editor.MatchCount.ShouldBe(3);
-            editor.MatchSummary.ShouldBe("1 of 3");
+            editor.MatchSummary.ShouldBe("1 из 3");
         });
     }
 
@@ -428,16 +428,16 @@ public sealed class MarkdownRichEditorTests
         {
             var editor = new MarkdownRichEditor { Markdown = TwoSectionDocument };
             editor.IsFindActive = true;
-            editor.FindQuery = "Alpha"; // 3 matches, Current Match starts at "1 of 3".
+            editor.FindQuery = "Alpha"; // 3 matches, Current Match starts at "1 из 3".
 
             MarkdownEditingCommands.FindNext.Execute(parameter: null, target: editor);
-            editor.MatchSummary.ShouldBe("2 of 3");
+            editor.MatchSummary.ShouldBe("2 из 3");
 
             MarkdownEditingCommands.FindNext.Execute(parameter: null, target: editor);
             MarkdownEditingCommands.FindNext.Execute(parameter: null, target: editor);
 
             // Past the last Match, Find Next wraps back to the first.
-            editor.MatchSummary.ShouldBe("1 of 3");
+            editor.MatchSummary.ShouldBe("1 из 3");
         });
     }
 
@@ -452,7 +452,7 @@ public sealed class MarkdownRichEditorTests
             editor.FindQuery = "Gamma";
 
             editor.MatchCount.ShouldBe(0);
-            editor.MatchSummary.ShouldBe("No results");
+            editor.MatchSummary.ShouldBe("Совпадений нет");
         });
     }
 

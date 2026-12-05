@@ -17,8 +17,9 @@ public static class StartupArguments
     public static string? DocumentPath(IReadOnlyList<string> args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        return args.FirstOrDefault(argument =>
+        var path = args.FirstOrDefault(argument =>
             argument.EndsWith(".md", StringComparison.OrdinalIgnoreCase)
             || argument.EndsWith(".markdown", StringComparison.OrdinalIgnoreCase));
+        return path is null ? null : System.IO.Path.GetFullPath(path);
     }
 }

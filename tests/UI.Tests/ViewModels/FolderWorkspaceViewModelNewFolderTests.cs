@@ -67,11 +67,11 @@ public sealed class FolderWorkspaceViewModelNewFolderTests
     }
 
     [Theory]
-    [InlineData("", "must be provided")]
-    [InlineData("what?", "character")]
+    [InlineData("", "Введите имя")]
+    [InlineData("what?", "символы")]
     [InlineData("CON", "CON")]
-    [InlineData("sub", "“sub”")]
-    [InlineData("top.md", "“top.md”")]
+    [InlineData("sub", "«sub»")]
+    [InlineData("top.md", "«top.md»")]
     public async Task NewFolder_ToAFolderNameThatIsRefused_ExplainsWhy_AndCreatesNothing_INV085(string typed, string explained)
     {
         var folder = await OpenAsync("sub/note.md", "top.md");

@@ -112,7 +112,7 @@
             <Ellipse x:Name="Connector" Tag="Connector" Width="18" Height="18" Cursor="Cross"
                      Fill="{DynamicResource AccentBrush}" Stroke="{DynamicResource EditorBackgroundBrush}"
                      StrokeThickness="2.5" HorizontalAlignment="Right" VerticalAlignment="Center"
-                     Margin="0,0,-9,0" ToolTip="Drag from here onto another node to connect them" />
+                     Margin="0,0,-9,0" ToolTip="Перетащите линию отсюда к другому блоку, чтобы соединить их" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding Shape}" Value="{x:Static domain:NodeShape.Terminal}">

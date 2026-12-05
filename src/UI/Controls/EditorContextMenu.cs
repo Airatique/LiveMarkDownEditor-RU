@@ -21,10 +21,10 @@ namespace UI.Controls;
 public static class EditorContextMenu
 {
     /// <summary>The entry shown in place of Spelling Suggestions when the Dictionary offers none.</summary>
-    public const string NoSuggestionsHeader = "No suggestions";
+    public const string NoSuggestionsHeader = "Нет вариантов";
 
     /// <summary>The entry that accepts a Misspelling into the User Dictionary (INV-040).</summary>
-    public const string AddToDictionaryHeader = "Add to Dictionary";
+    public const string AddToDictionaryHeader = "Добавить в словарь";
 
     /// <summary>
     /// Refills <paramref name="menu"/> for a right-click, replacing whatever it held before.
@@ -96,21 +96,21 @@ public static class EditorContextMenu
     {
         menu.Items.Add(new MenuItem
         {
-            Header = "Cut", Command = ApplicationCommands.Cut, CommandTarget = commandTarget,
+            Header = "Вырезать", Command = ApplicationCommands.Cut, CommandTarget = commandTarget,
         });
         menu.Items.Add(new MenuItem
         {
-            Header = "Copy", Command = ApplicationCommands.Copy, CommandTarget = commandTarget,
+            Header = "Копировать", Command = ApplicationCommands.Copy, CommandTarget = commandTarget,
         });
         menu.Items.Add(new MenuItem
         {
-            Header = "Copy as Markdown",
+            Header = "Копировать как Markdown",
             Command = MarkdownEditingCommands.CopyAsMarkdown,
             CommandTarget = commandTarget,
         });
         menu.Items.Add(new MenuItem
         {
-            Header = "Paste", Command = ApplicationCommands.Paste, CommandTarget = commandTarget,
+            Header = "Вставить", Command = ApplicationCommands.Paste, CommandTarget = commandTarget,
         });
     }
 }

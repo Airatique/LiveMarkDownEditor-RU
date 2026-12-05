@@ -18,7 +18,48 @@ public sealed class WorkspaceViewModelTests
 {
     private const string Path = @"C:\docs\note.md";
     private const string OtherPath = @"C:\docs\other.md";
+
     private const string Vault = @"C:\vault";
+
+    [Fact]
+    public async Task WindowClose_CancelKeepsAllTabsAndUnsavedText()
+    {
+        var workspace = CreateWorkspace();
+        _store.Seed(Path, "Первый");
+        _store.Seed(OtherPath, "Второй");
+        _picker.OpenResult = Path;
+        await workspace.OpenAsync();
+        var first = workspace.ActiveSession!;
+        first.Markdown = "Изменён первый";
+        _picker.OpenResult = OtherPath;
+        await workspace.OpenAsync();
+        workspace.ActiveSession!.Markdown = "Изменён второй";
+        _prompt.DecisionFor = name => name == first.Name ? UnsavedEditsDecision.Discard : UnsavedEditsDecision.Cancel;
+
+        (await workspace.ConfirmWindowCloseAsync()).ShouldBeFalse();
+        workspace.Sessions.ShouldContain(first);
+        first.Markdown.ShouldBe("Изменён первый");
+        workspace.ActiveSession!.Markdown.ShouldBe("Изменён второй");
+    }
+
+    [Fact]
+    public async Task WindowClose_SavePersistsEveryModifiedTab()
+    {
+        var workspace = CreateWorkspace();
+        _store.Seed(Path, "Первый");
+        _store.Seed(OtherPath, "Второй");
+        _prompt.DecisionFor = _ => UnsavedEditsDecision.Save;
+        foreach (var path in new[] { Path, OtherPath })
+        {
+            _picker.OpenResult = path;
+            await workspace.OpenAsync();
+            workspace.ActiveSession!.Markdown += " обновлён";
+        }
+
+        (await workspace.ConfirmWindowCloseAsync()).ShouldBeTrue();
+        _store.SavedText(Path).ShouldBe("Первый обновлён");
+        _store.SavedText(OtherPath).ShouldBe("Второй обновлён");
+    }
 
     private readonly FakeDocumentStore _store = new();
     private readonly StubFilePicker _picker = new();

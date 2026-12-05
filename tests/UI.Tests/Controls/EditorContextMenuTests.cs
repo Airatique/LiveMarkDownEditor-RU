@@ -110,7 +110,7 @@ public sealed class EditorContextMenuTests
             EditorContextMenu.Fill(
                 menu, misspelling: null, new StubSpellDictionary(), new RichTextBox(), _ => { }, _ => { });
 
-            HeadersOf(menu).ShouldBe(["Cut", "Copy", "Copy as Markdown", "Paste"]);
+            HeadersOf(menu).ShouldBe(["Вырезать", "Копировать", "Копировать как Markdown", "Вставить"]);
         });
     }
 

@@ -14,7 +14,7 @@ public sealed class Win32FolderPicker : IFolderPicker
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Open folder",
+            Title = "Открыть папку",
         };
 
         return dialog.ShowDialog() == true ? dialog.FolderName : null;

@@ -17,18 +17,18 @@ public static class MarkdownEditingCommands
     /// editing surface is left undisturbed. Printing is not an edit (INV-034).
     /// </summary>
     public static RoutedUICommand Print { get; } = new(
-        "Print",
+        "Печать",
         nameof(Print),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.P, ModifierKeys.Control)]);
 
     /// <summary>
     /// Opens the Print Preview (Ctrl+Shift+P): the whole document — re-projected from the current
-    /// Markdown source, exactly as <see cref="Print"/> re-projects it — laid out into the very pages
+    /// Markdown source, exactly as <see cref="Печать"/> re-projects it — laid out into the very pages
     /// Print would produce under the one editor-wide Page Setup. Previewing is not an edit (INV-061).
     /// </summary>
     public static RoutedUICommand PrintPreview { get; } = new(
-        "Print preview",
+        "Предпросмотр печати",
         nameof(PrintPreview),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.P, ModifierKeys.Control | ModifierKeys.Shift)]);
@@ -39,27 +39,27 @@ public static class MarkdownEditingCommands
     /// edit (INV-035).
     /// </summary>
     public static RoutedUICommand CopyAsMarkdown { get; } = new(
-        "Copy as Markdown",
+        "Копировать как Markdown",
         nameof(CopyAsMarkdown),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.C, ModifierKeys.Control | ModifierKeys.Shift)]);
 
     /// <summary>Folds or Unfolds the Section that contains the caret (Ctrl+M).</summary>
     public static RoutedUICommand ToggleFold { get; } = new(
-        "Collapse / expand section",
+        "Свернуть или развернуть раздел",
         nameof(ToggleFold),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.M, ModifierKeys.Control)]);
 
     /// <summary>Folds every Section, collapsing the document to its Section Headings.</summary>
     public static RoutedUICommand CollapseAllFolds { get; } = new(
-        "Collapse all sections",
+        "Свернуть все разделы",
         nameof(CollapseAllFolds),
         typeof(MarkdownEditingCommands));
 
     /// <summary>Unfolds every Folded Section, restoring the full document (Ctrl+Shift+M).</summary>
     public static RoutedUICommand ExpandAllFolds { get; } = new(
-        "Expand all sections",
+        "Развернуть все разделы",
         nameof(ExpandAllFolds),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.M, ModifierKeys.Control | ModifierKeys.Shift)]);
@@ -70,7 +70,7 @@ public static class MarkdownEditingCommands
     /// one), and inserts the diagram it returns (Ctrl+Shift+D). Cancelling makes no edit (INV-053).
     /// </summary>
     public static RoutedUICommand OpenDiagramBuilder { get; } = new(
-        "Diagram builder",
+        "Конструктор схем",
         nameof(OpenDiagramBuilder),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.D, ModifierKeys.Control | ModifierKeys.Shift)]);
@@ -81,7 +81,7 @@ public static class MarkdownEditingCommands
     /// code formatting instead (INV-018).
     /// </summary>
     public static RoutedUICommand ToggleCode { get; } = new(
-        "Toggle code",
+        "Формат кода",
         nameof(ToggleCode),
         typeof(MarkdownEditingCommands));
 
@@ -91,7 +91,7 @@ public static class MarkdownEditingCommands
     /// is made when the Link Prompt is dismissed or gives no URL (INV-030).
     /// </summary>
     public static RoutedUICommand InsertLink { get; } = new(
-        "Insert link",
+        "Вставить ссылку",
         nameof(InsertLink),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.K, ModifierKeys.Control)]);
@@ -102,7 +102,7 @@ public static class MarkdownEditingCommands
     /// gives no URL (INV-030).
     /// </summary>
     public static RoutedUICommand InsertImage { get; } = new(
-        "Insert image",
+        "Вставить изображение",
         nameof(InsertImage),
         typeof(MarkdownEditingCommands));
 
@@ -113,7 +113,7 @@ public static class MarkdownEditingCommands
     /// URL (INV-030).
     /// </summary>
     public static RoutedUICommand InsertVideo { get; } = new(
-        "Insert video",
+        "Вставить видео",
         nameof(InsertVideo),
         typeof(MarkdownEditingCommands));
 
@@ -123,7 +123,7 @@ public static class MarkdownEditingCommands
     /// loaded exactly as readily as one a previous toggle applied (INV-029).
     /// </summary>
     public static RoutedUICommand ToggleStrikethrough { get; } = new(
-        "Strikethrough",
+        "Зачёркивание",
         nameof(ToggleStrikethrough),
         typeof(MarkdownEditingCommands));
 
@@ -133,7 +133,7 @@ public static class MarkdownEditingCommands
     /// quoted (INV-028).
     /// </summary>
     public static RoutedUICommand ToggleBlockQuote { get; } = new(
-        "Block quote",
+        "Цитата",
         nameof(ToggleBlockQuote),
         typeof(MarkdownEditingCommands));
 
@@ -143,7 +143,7 @@ public static class MarkdownEditingCommands
     /// Definition, ready for the note (INV-065).
     /// </summary>
     public static RoutedUICommand InsertFootnote { get; } = new(
-        "Footnote",
+        "Сноска",
         nameof(InsertFootnote),
         typeof(MarkdownEditingCommands));
 
@@ -154,7 +154,7 @@ public static class MarkdownEditingCommands
     /// (INV-066).
     /// </summary>
     public static RoutedUICommand ToggleDefinitionList { get; } = new(
-        "Definition list",
+        "Список определений",
         nameof(ToggleDefinitionList),
         typeof(MarkdownEditingCommands));
 
@@ -171,7 +171,7 @@ public static class MarkdownEditingCommands
     /// Heading's current level leaves it unchanged (INV-027).
     /// </summary>
     public static RoutedUICommand SetHeadingLevel { get; } = new(
-        "Heading level",
+        "Уровень заголовка",
         nameof(SetHeadingLevel),
         typeof(MarkdownEditingCommands));
 
@@ -180,7 +180,7 @@ public static class MarkdownEditingCommands
     /// empty body rows) at the caret. Available only while the caret is not inside a Table (INV-018).
     /// </summary>
     public static RoutedUICommand InsertTable { get; } = new(
-        "Add table",
+        "Вставить таблицу",
         nameof(InsertTable),
         typeof(MarkdownEditingCommands));
 
@@ -189,7 +189,7 @@ public static class MarkdownEditingCommands
     /// column count (INV-019). Available only while the caret is inside a Table.
     /// </summary>
     public static RoutedUICommand AddTableRow { get; } = new(
-        "Add row",
+        "Добавить строку",
         nameof(AddTableRow),
         typeof(MarkdownEditingCommands));
 
@@ -198,7 +198,7 @@ public static class MarkdownEditingCommands
     /// column, extending every row (INV-019). Available only while the caret is inside a Table.
     /// </summary>
     public static RoutedUICommand AddTableColumn { get; } = new(
-        "Add column",
+        "Добавить столбец",
         nameof(AddTableColumn),
         typeof(MarkdownEditingCommands));
 
@@ -208,7 +208,7 @@ public static class MarkdownEditingCommands
     /// without its header.
     /// </summary>
     public static RoutedUICommand RemoveTableRow { get; } = new(
-        "Remove row",
+        "Удалить строку",
         nameof(RemoveTableRow),
         typeof(MarkdownEditingCommands));
 
@@ -218,7 +218,7 @@ public static class MarkdownEditingCommands
     /// inside a Table with more than one column.
     /// </summary>
     public static RoutedUICommand RemoveTableColumn { get; } = new(
-        "Remove column",
+        "Удалить столбец",
         nameof(RemoveTableColumn),
         typeof(MarkdownEditingCommands));
 
@@ -228,7 +228,7 @@ public static class MarkdownEditingCommands
     /// removed (INV-023).
     /// </summary>
     public static RoutedUICommand ToggleUnorderedList { get; } = new(
-        "Bulleted list",
+        "Маркированный список",
         nameof(ToggleUnorderedList),
         typeof(MarkdownEditingCommands));
 
@@ -238,7 +238,7 @@ public static class MarkdownEditingCommands
     /// removed (INV-023).
     /// </summary>
     public static RoutedUICommand ToggleOrderedList { get; } = new(
-        "Numbered list",
+        "Нумерованный список",
         nameof(ToggleOrderedList),
         typeof(MarkdownEditingCommands));
 
@@ -248,27 +248,27 @@ public static class MarkdownEditingCommands
     /// List (INV-023).
     /// </summary>
     public static RoutedUICommand ToggleTaskList { get; } = new(
-        "Checklist",
+        "Список задач",
         nameof(ToggleTaskList),
         typeof(MarkdownEditingCommands));
 
     /// <summary>Opens the Find Bar and focuses its query box (Ctrl+F).</summary>
     public static RoutedUICommand ShowFind { get; } = new(
-        "Find",
+        "Найти",
         nameof(ShowFind),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.F, ModifierKeys.Control)]);
 
     /// <summary>Opens the Find Bar with its Replace Row, and focuses the query box (Ctrl+H).</summary>
     public static RoutedUICommand ShowReplace { get; } = new(
-        "Replace",
+        "Заменить",
         nameof(ShowReplace),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.H, ModifierKeys.Control)]);
 
     /// <summary>Closes the Find Bar (its Replace Row included) and clears the Find highlights.</summary>
     public static RoutedUICommand HideFind { get; } = new(
-        "Close find",
+        "Закрыть поиск",
         nameof(HideFind),
         typeof(MarkdownEditingCommands));
 
@@ -277,7 +277,7 @@ public static class MarkdownEditingCommands
     /// Available only while there are Matches (INV-022).
     /// </summary>
     public static RoutedUICommand Replace { get; } = new(
-        "Replace",
+        "Заменить",
         nameof(Replace),
         typeof(MarkdownEditingCommands));
 
@@ -287,20 +287,20 @@ public static class MarkdownEditingCommands
     /// Matches (INV-022).
     /// </summary>
     public static RoutedUICommand ReplaceAll { get; } = new(
-        "Replace all",
+        "Заменить все",
         nameof(ReplaceAll),
         typeof(MarkdownEditingCommands));
 
     /// <summary>Moves the Current Match to the next Match, wrapping past the last (F3).</summary>
     public static RoutedUICommand FindNext { get; } = new(
-        "Find next",
+        "Найти следующее",
         nameof(FindNext),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.F3)]);
 
     /// <summary>Moves the Current Match to the previous Match, wrapping past the first (Shift+F3).</summary>
     public static RoutedUICommand FindPrevious { get; } = new(
-        "Find previous",
+        "Найти предыдущее",
         nameof(FindPrevious),
         typeof(MarkdownEditingCommands),
         [new KeyGesture(Key.F3, ModifierKeys.Shift)]);

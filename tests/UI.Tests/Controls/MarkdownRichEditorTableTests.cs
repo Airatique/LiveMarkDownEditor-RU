@@ -33,7 +33,7 @@ public sealed class MarkdownRichEditorTableTests
 
             editor.Markdown.ShouldBe(
                 "before text\n\n"
-                + "| Column 1 | Column 2 | Column 3 |\n"
+                + "| Столбец 1 | Столбец 2 | Столбец 3 |\n"
                 + "| --- | --- | --- |\n"
                 + "|  |  |  |\n"
                 + "|  |  |  |\n\n"

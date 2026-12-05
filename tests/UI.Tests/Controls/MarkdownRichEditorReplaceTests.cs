@@ -49,7 +49,7 @@ public sealed class MarkdownRichEditorReplaceTests
 
             // One Match remains, and it is the Current Match — so Replacing again takes the second.
             editor.MatchCount.ShouldBe(1);
-            editor.MatchSummary.ShouldBe("1 of 1");
+            editor.MatchSummary.ShouldBe("1 из 1");
 
             MarkdownEditingCommands.Replace.Execute(parameter: null, target: editor);
 

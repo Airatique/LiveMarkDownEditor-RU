@@ -11,7 +11,7 @@ namespace UI.ViewModels;
 /// </summary>
 public sealed partial class WorkspaceViewModel
 {
-    private const string UntitledFileName = "Untitled.md";
+    private const string UntitledFileName = "Без названия.md";
 
     private object? _editorFocusRequest;
 

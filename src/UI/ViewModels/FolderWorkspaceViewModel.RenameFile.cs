@@ -67,7 +67,7 @@ public sealed partial class FolderWorkspaceViewModel
         var newPath = folder.AbsolutePathOf(rename.Renamed);
         if (!string.Equals(path, newPath, StringComparison.OrdinalIgnoreCase) && IsFileOpen?.Invoke(newPath) == true)
         {
-            _renameNotice.Explain($"“{rename.NewName}” is open in another tab. Close that tab first.");
+            _renameNotice.Explain($"Файл «{rename.NewName}» открыт на другой вкладке. Сначала закройте её.");
             return;
         }
 
@@ -77,13 +77,13 @@ public sealed partial class FolderWorkspaceViewModel
         }
         catch (FileNotFoundException)
         {
-            _renameNotice.Explain($"“{entry.Name}” could not be renamed because it is no longer on disk.");
+            _renameNotice.Explain($"Файла «{entry.Name}» больше нет на диске.");
             await RefreshAsync().ConfigureAwait(true);
             return;
         }
         catch (IOException exception)
         {
-            _renameNotice.Explain($"“{entry.Name}” could not be renamed. {exception.Message}");
+            _renameNotice.Explain($"Не удалось переименовать «{entry.Name}». {exception.Message}");
             return;
         }
 
@@ -98,11 +98,11 @@ public sealed partial class FolderWorkspaceViewModel
 
     private static string ReasonFor(FileRename rename) => rename.Refusal switch
     {
-        NameRefusal.Blank => "A file name can’t be blank.",
+        NameRefusal.Blank => "Введите имя файла.",
         NameRefusal.InvalidCharacter =>
-            "A file name can’t contain any of these characters: \\ / : * ? \" < > |",
-        NameRefusal.ReservedName => $"“{rename.NewName}” is a name Windows keeps for itself, so no file can have it.",
-        NameRefusal.NameTaken => $"There is already a file or folder named “{rename.NewName}” here.",
-        _ => $"“{rename.File.Name}” could not be renamed.",
+            "В имени файла недопустимы символы \\ / : * ? \" < > |",
+        NameRefusal.ReservedName => $"Имя «{rename.NewName}» зарезервировано Windows. Введите другое имя.",
+        NameRefusal.NameTaken => $"Здесь уже есть файл или папка «{rename.NewName}».",
+        _ => $"Не удалось переименовать «{rename.File.Name}».",
     };
 }

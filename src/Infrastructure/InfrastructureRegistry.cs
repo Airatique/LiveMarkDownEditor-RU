@@ -46,7 +46,7 @@ public static class InfrastructureRegistry
             services.AddSingleton<IWorkspaceStateStore>(_ => new JsonWorkspaceStateStore(
                 Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "LiveMarkDownEditor",
+                    "LiveMarkDownEditor-RU",
                     "workspace.json")));
 
             // Transient: each Editor Session (Tab) owns its own watcher so several Tabs can watch

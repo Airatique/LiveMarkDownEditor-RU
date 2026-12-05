@@ -11,7 +11,7 @@ namespace UI.Platform;
 public sealed class Win32FilePicker : IFilePicker
 {
     private const string MarkdownFilter =
-        "Markdown files (*.md;*.markdown)|*.md;*.markdown|All files (*.*)|*.*";
+        "Файлы Markdown (*.md;*.markdown)|*.md;*.markdown|Все файлы (*.*)|*.*";
 
     /// <summary>
     /// The Export Shapes, as the save dialog's file types. The order is the dialog's order, and
@@ -21,9 +21,9 @@ public sealed class Win32FilePicker : IFilePicker
         [ExportShape.StandalonePage, ExportShape.HtmlFragment];
 
     private const string HtmlExportFilter =
-        "HTML document (*.html)|*.html|HTML fragment (*.html)|*.html";
+        "Документ HTML (*.html)|*.html|Фрагмент HTML (*.html)|*.html";
 
-    private const string PdfExportFilter = "PDF document (*.pdf)|*.pdf";
+    private const string PdfExportFilter = "Документ PDF (*.pdf)|*.pdf";
 
     /// <inheritdoc />
     public string? PickOpen()
@@ -32,7 +32,7 @@ public sealed class Win32FilePicker : IFilePicker
         {
             Filter = MarkdownFilter,
             CheckFileExists = true,
-            Title = "Open Markdown file",
+            Title = "Открыть файл Markdown",
         };
 
         return dialog.ShowDialog() == true ? dialog.FileName : null;
@@ -44,10 +44,10 @@ public sealed class Win32FilePicker : IFilePicker
         var dialog = new SaveFileDialog
         {
             Filter = MarkdownFilter,
-            FileName = suggestedFileName ?? "Untitled.md",
+            FileName = suggestedFileName ?? "Без названия.md",
             DefaultExt = ".md",
             AddExtension = true,
-            Title = "Save Markdown file",
+            Title = "Сохранить файл Markdown",
         };
 
         // A folder that has gone since it was offered would make the dialog fall back to its own last
@@ -66,10 +66,10 @@ public sealed class Win32FilePicker : IFilePicker
         var dialog = new SaveFileDialog
         {
             Filter = HtmlExportFilter,
-            FileName = suggestedFileName ?? "Untitled.html",
+            FileName = suggestedFileName ?? "Без названия.html",
             DefaultExt = ".html",
             AddExtension = true,
-            Title = "Export as HTML",
+            Title = "Экспорт в HTML",
         };
 
         if (dialog.ShowDialog() != true)
@@ -87,10 +87,10 @@ public sealed class Win32FilePicker : IFilePicker
         var dialog = new SaveFileDialog
         {
             Filter = PdfExportFilter,
-            FileName = suggestedFileName ?? "Untitled.pdf",
+            FileName = suggestedFileName ?? "Без названия.pdf",
             DefaultExt = ".pdf",
             AddExtension = true,
-            Title = "Export as PDF",
+            Title = "Экспорт в PDF",
         };
 
         return dialog.ShowDialog() == true ? dialog.FileName : null;

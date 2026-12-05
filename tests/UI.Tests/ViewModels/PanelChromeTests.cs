@@ -197,11 +197,11 @@ public sealed class PanelChromeTests
     }
 
     [Theory]
-    [InlineData(DockablePanel.EditorPane, "Editor")]
-    [InlineData(DockablePanel.SourcePanel, "Source")]
-    [InlineData(DockablePanel.PreviewPanel, "Diagram Preview")]
-    [InlineData(DockablePanel.FolderPanel, "Folder")]
-    [InlineData(DockablePanel.NavigationPanel, "Outline")]
+    [InlineData(DockablePanel.EditorPane, "Документ")]
+    [InlineData(DockablePanel.SourcePanel, "Исходный текст")]
+    [InlineData(DockablePanel.PreviewPanel, "Предпросмотр схемы")]
+    [InlineData(DockablePanel.FolderPanel, "Папка")]
+    [InlineData(DockablePanel.NavigationPanel, "Структура")]
     public void AutoHideTab_For_NamesThePanelAsItsPanelHeaderDoes_INV062(DockablePanel panel, string title)
     {
         AutoHideTab.For(panel).Title.ShouldBe(title);

@@ -21,7 +21,7 @@ namespace UI;
 public static class Program
 {
     // The application-wide Single Instance name (INV-020) shared by the mutex and the pipe.
-    private const string InstanceName = "LiveMarkDownEditor";
+    private const string InstanceName = "LiveMarkDownEditor-RU";
 
     /// <summary>
     /// Composes configuration and logging, then runs the application. Serilog is
@@ -53,12 +53,12 @@ public static class Program
         // whether the app is launched by double-click, from the repo root, or from its output
         // folder. Without this, launching from a read-only directory (e.g. C:\) silently loses the
         // logs and, previously, crashed before the logger was even built.
+        var startupDocument = StartupArguments.DocumentPath(args);
         var baseDirectory = AppContext.BaseDirectory;
         Directory.SetCurrentDirectory(baseDirectory);
 
         // Single Instance (INV-020): the first launch holds the instance and serves every later
         // one; a later launch forwards its Startup Document to the holder and exits immediately.
-        var startupDocument = StartupArguments.DocumentPath(args);
         using var instance = SingleInstanceGuard.TryAcquire(InstanceName);
         if (instance is null)
         {
@@ -115,6 +115,7 @@ public static class Program
             var window = host.Services.GetRequiredService<MainWindow>();
             var workspace = host.Services.GetRequiredService<WorkspaceViewModel>();
             window.DataContext = workspace;
+            ConfirmBeforeClosing(window, workspace);
 
             // Mirror the Recent Files to the Windows Jump List whenever they change (INV-037).
             var jumpList = host.Services.GetRequiredService<IJumpList>();
@@ -150,6 +151,50 @@ public static class Program
         {
             Log.CloseAndFlush();
         }
+    }
+
+    // Let WPF finish the first Closing event before reissuing Close after a successful asynchronous save.
+    private static void ConfirmBeforeClosing(MainWindow window, WorkspaceViewModel workspace)
+    {
+        var checking = false;
+        var confirmed = false;
+        window.Closing += async (_, e) =>
+        {
+            if (confirmed || (!checking && workspace.Sessions.All(session => !session.HasUnsavedEdits)))
+            {
+                return;
+            }
+
+            e.Cancel = true;
+            if (checking)
+            {
+                return;
+            }
+
+            checking = true;
+            await Task.Yield();
+            window.IsEnabled = false;
+            try
+            {
+                confirmed = await workspace.ConfirmWindowCloseAsync();
+            }
+            catch (Exception exception)
+            {
+                Log.Error(exception, "Could not save before closing the editor");
+                MessageBox.Show(window, $"Не удалось сохранить документ.\n{exception.Message}",
+                    "Сохранение", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                window.IsEnabled = true;
+                checking = false;
+            }
+
+            if (confirmed)
+            {
+                window.Close();
+            }
+        };
     }
 
     // Handles a Startup Document forwarded by a later launch: open it (or activate its existing

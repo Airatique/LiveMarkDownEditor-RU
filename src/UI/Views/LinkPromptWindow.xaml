@@ -40,13 +40,13 @@
 
         <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0"
+            <Button Content="Отмена" IsCancel="True" Margin="0,0,8,0"
                     Style="{StaticResource DialogButton}"
-                    AutomationProperties.Name="Cancel"
+                    AutomationProperties.Name="Отмена"
                     Command="{Binding CancelCommand}" />
-            <Button Content="Insert" IsDefault="True"
+            <Button Content="Вставить" IsDefault="True"
                     Style="{StaticResource PrimaryDialogButton}"
-                    AutomationProperties.Name="Insert"
+                    AutomationProperties.Name="Вставить"
                     Command="{Binding AcceptCommand}" />
         </StackPanel>
     </Grid>

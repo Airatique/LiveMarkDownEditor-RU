@@ -1,0 +1,2 @@
+# Preserve the published browser bundle byte for byte on Windows and Unix.
+src/UI/Assets/Mermaid/mermaid.min.js binary

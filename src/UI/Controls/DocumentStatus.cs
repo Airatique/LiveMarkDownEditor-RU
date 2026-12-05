@@ -46,9 +46,9 @@ public sealed class DocumentStatus : ObservableObject
     /// <summary>The reading time rendered for the Status Bar, e.g. "3 min read".</summary>
     public string ReadingTimeText => _readingTime switch
     {
-        { Ticks: 0 } => "0 min read",
-        _ when _readingTime < TimeSpan.FromMinutes(1) => "< 1 min read",
-        _ => $"{(int)Math.Ceiling(_readingTime.TotalMinutes)} min read",
+        { Ticks: 0 } => "Чтение: 0 мин",
+        _ when _readingTime < TimeSpan.FromMinutes(1) => "Чтение: < 1 мин",
+        _ => $"Чтение: {(int)Math.Ceiling(_readingTime.TotalMinutes)} мин",
     };
 
     /// <summary>The caret's 1-based line in the Visual Document.</summary>

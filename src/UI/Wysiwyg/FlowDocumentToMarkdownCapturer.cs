@@ -298,8 +298,32 @@ public sealed partial class FlowDocumentToMarkdownCapturer
     private static string CaptureRow(TableRow row, bool suppressBold = false)
     {
         var cells = row.Cells.Select(cell =>
-            cell.Blocks.FirstBlock is Paragraph paragraph ? CaptureInlines(paragraph.Inlines, suppressBold) : string.Empty);
+            cell.Blocks.FirstBlock is Paragraph paragraph ? EscapeTablePipes(CaptureInlines(paragraph.Inlines, suppressBold)) : string.Empty);
         return "| " + string.Join(" | ", cells) + " |";
+    }
+
+    private static string EscapeTablePipes(string cell)
+    {
+        if (!cell.Contains('|'))
+        {
+            return cell;
+        }
+
+        var escaped = new StringBuilder(cell.Length);
+        var backslashes = 0;
+        foreach (var character in cell)
+        {
+            if (character == '|')
+            {
+                // Preserve literal backslashes before the escaped column delimiter as well.
+                escaped.Append('\\', backslashes + 1);
+            }
+
+            escaped.Append(character);
+            backslashes = character == '\\' ? backslashes + 1 : 0;
+        }
+
+        return escaped.ToString();
     }
 
     private static string DelimiterRow(IReadOnlyList<ColumnAlignment> alignments, int columnCount)

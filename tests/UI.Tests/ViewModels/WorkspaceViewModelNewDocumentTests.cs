@@ -62,7 +62,7 @@ public sealed class WorkspaceViewModelNewDocumentTests
         await workspace.NewDocumentAsync();
 
         _picker.SaveFolder.ShouldBe(System.IO.Path.GetFullPath(Vault));
-        _picker.SuggestedSaveName.ShouldBe("Untitled.md");
+        _picker.SuggestedSaveName.ShouldBe("Без названия.md");
         _store.SavedText(VaultPath("ideas.md")).ShouldBe(string.Empty);
         workspace.ActiveSession!.FilePath.ShouldBe(VaultPath("ideas.md"));
         workspace.ActiveSession.HasUnsavedEdits.ShouldBeFalse();
@@ -217,7 +217,7 @@ public sealed class WorkspaceViewModelNewDocumentTests
         await workspace.SaveAsActiveAsync();
 
         _picker.SaveFolder.ShouldBe(VaultPath("sub"));
-        _picker.SuggestedSaveName.ShouldBe("Untitled.md");
+        _picker.SuggestedSaveName.ShouldBe("Без названия.md");
     }
 
     [Fact]

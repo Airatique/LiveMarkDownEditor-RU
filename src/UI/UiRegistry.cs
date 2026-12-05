@@ -39,7 +39,7 @@ public static class UiRegistry
             services.AddSingleton<IPageSetupStore>(_ => new JsonPageSetupStore(
                 System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "LiveMarkDownEditor",
+                    "LiveMarkDownEditor-RU",
                     "page-setup.json")));
             services.AddSingleton<IJumpList, WpfJumpList>();
             services.AddSingleton<IThemeService, WpfThemeService>();

@@ -407,7 +407,7 @@ public sealed class MarkdownToFlowDocumentProjector
                 {
                     if (cellBlock is ParagraphBlock cellParagraph)
                     {
-                        AppendInlines(paragraph.Inlines, cellParagraph.Inline, baseDirectory);
+                        AppendInlines(paragraph.Inlines, cellParagraph.Inline, baseDirectory, inTableCell: true);
                     }
                 }
 
@@ -436,7 +436,7 @@ public sealed class MarkdownToFlowDocumentProjector
         _ => ColumnAlignment.None,
     };
 
-    private static void AppendInlines(InlineCollection target, ContainerInline? container, string? baseDirectory)
+    private static void AppendInlines(InlineCollection target, ContainerInline? container, string? baseDirectory, bool inTableCell = false)
     {
         if (container is null)
         {
@@ -446,7 +446,7 @@ public sealed class MarkdownToFlowDocumentProjector
         var afterTaskMarker = false;
         foreach (var inline in container)
         {
-            var projected = ProjectInline(inline, baseDirectory);
+            var projected = ProjectInline(inline, baseDirectory, inTableCell);
             if (projected is null)
             {
                 continue;
@@ -466,7 +466,7 @@ public sealed class MarkdownToFlowDocumentProjector
         }
     }
 
-    private static WpfInline? ProjectInline(Markdig.Syntax.Inlines.Inline inline, string? baseDirectory)
+    private static WpfInline? ProjectInline(Markdig.Syntax.Inlines.Inline inline, string? baseDirectory, bool inTableCell)
     {
         switch (inline)
         {
@@ -477,13 +477,15 @@ public sealed class MarkdownToFlowDocumentProjector
             {
                 // The one shared Code Span formatting, also applied by the Toggle Code Formatting
                 // Action, so Capture and the CodeShadingScanner treat both identically (INV-017/018).
-                var run = new Run(code.Content);
+                // Markdig retains the table-delimiter escape inside inline code. The WPF Run holds
+                // the visible content so writing it back applies that escape exactly once.
+                var run = new Run(inTableCell ? DecodeTableCode(code.Content) : code.Content);
                 CodeFormatting.ApplyCodeSpan(run);
                 return run;
             }
 
             case EmphasisInline emphasis:
-                return ProjectEmphasis(emphasis, baseDirectory);
+                return ProjectEmphasis(emphasis, baseDirectory, inTableCell);
 
             case MarkdigTaskList task:
                 // The one shared Task Marker composition, also used by the List Formatting Actions
@@ -499,7 +501,7 @@ public sealed class MarkdownToFlowDocumentProjector
                 return ProjectImage(image, baseDirectory);
 
             case LinkInline link:
-                return ProjectLink(link, baseDirectory);
+                return ProjectLink(link, baseDirectory, inTableCell);
 
             case AutolinkInline autolink:
                 // A bare URL re-autolinks when rendered, so a plain Run round-trips to the same link.
@@ -524,10 +526,10 @@ public sealed class MarkdownToFlowDocumentProjector
 
     // Composed through the same seams the Insert Link / Insert Image Formatting Actions use, so a
     // loaded Link or Image and a user-inserted one are identical to Capture (INV-018).
-    private static WpfInline ProjectLink(LinkInline link, string? baseDirectory)
+    private static WpfInline ProjectLink(LinkInline link, string? baseDirectory, bool inTableCell)
     {
         var hyperlink = new Hyperlink();
-        AppendInlines(hyperlink.Inlines, link, baseDirectory);
+        AppendInlines(hyperlink.Inlines, link, baseDirectory, inTableCell);
         LinkFormatting.ApplyLink(hyperlink, link.Url ?? string.Empty, link.Title);
         return hyperlink;
     }
@@ -564,7 +566,32 @@ public sealed class MarkdownToFlowDocumentProjector
         return builder.ToString();
     }
 
-    private static WpfInline ProjectEmphasis(EmphasisInline emphasis, string? baseDirectory)
+    private static string DecodeTableCode(string text)
+    {
+        if (!text.Contains('|'))
+        {
+            return text;
+        }
+
+        var result = new StringBuilder(text.Length);
+        var slashes = 0;
+        foreach (var character in text)
+        {
+            if (character == '\\')
+            {
+                slashes++;
+                continue;
+            }
+
+            result.Append('\\', character == '|' ? slashes / 2 : slashes);
+            result.Append(character);
+            slashes = 0;
+        }
+
+        return result.Append('\\', slashes).ToString();
+    }
+
+    private static WpfInline ProjectEmphasis(EmphasisInline emphasis, string? baseDirectory, bool inTableCell)
     {
         Span span = emphasis.DelimiterChar switch
         {
@@ -576,7 +603,7 @@ public sealed class MarkdownToFlowDocumentProjector
             _ => new Italic(),
         };
 
-        AppendInlines(span.Inlines, emphasis, baseDirectory);
+        AppendInlines(span.Inlines, emphasis, baseDirectory, inTableCell);
         return span;
 
         static Span Struck()

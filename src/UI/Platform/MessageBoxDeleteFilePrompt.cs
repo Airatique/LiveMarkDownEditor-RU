@@ -14,8 +14,8 @@ public sealed class MessageBoxDeleteFilePrompt : IDeleteFilePrompt
     public bool Confirm(string fileName)
     {
         var result = MessageBox.Show(
-            $"Are you sure you want to delete “{fileName}”?\n\nIt will be moved to the Recycle Bin.",
-            "Delete file",
+            $"Переместить файл «{fileName}» в корзину?",
+            "Удалить файл",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning,
             MessageBoxResult.No);

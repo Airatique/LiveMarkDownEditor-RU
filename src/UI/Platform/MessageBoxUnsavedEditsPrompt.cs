@@ -13,8 +13,8 @@ public sealed class MessageBoxUnsavedEditsPrompt : IUnsavedEditsPrompt
     public UnsavedEditsDecision Confirm(string documentName)
     {
         var result = MessageBox.Show(
-            $"Save changes to “{documentName}” before closing?",
-            "Unsaved changes",
+            $"Сохранить изменения в документе «{documentName}» перед закрытием?",
+            "Несохранённые изменения",
             MessageBoxButton.YesNoCancel,
             MessageBoxImage.Warning);
 

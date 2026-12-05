@@ -38,7 +38,7 @@ public sealed class WpfJumpList : IJumpList
                 Description = path,
                 ApplicationPath = executable,
                 Arguments = QuoteIfNeeded(path),
-                CustomCategory = "Recent",
+                CustomCategory = "Недавние",
             });
         }
 

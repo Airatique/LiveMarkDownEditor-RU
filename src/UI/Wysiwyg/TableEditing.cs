@@ -392,7 +392,7 @@ internal static class TableEditing
         var row = new TableRow();
         for (var i = 0; i < columns; i++)
         {
-            row.Cells.Add(CreateCell(isHeader, isHeader ? $"Column {i + 1}" : string.Empty));
+            row.Cells.Add(CreateCell(isHeader, isHeader ? $"Столбец {i + 1}" : string.Empty));
         }
 
         return row;

@@ -101,9 +101,9 @@ public sealed class FolderWorkspaceViewModelNewFileTests
     }
 
     [Theory]
-    [InlineData("what?", "character")]
-    [InlineData("top", "“top.md”")]
-    [InlineData("/ideas", "separator")]
+    [InlineData("what?", "символы")]
+    [InlineData("top", "«top.md»")]
+    [InlineData("/ideas", "не может начинаться")]
     public async Task NewFile_ToANameThatIsRefused_ExplainsWhy_AndCreatesAndOpensNothing_INV086(string typed, string explained)
     {
         var folder = await OpenAsync("top.md");
@@ -111,7 +111,7 @@ public sealed class FolderWorkspaceViewModelNewFileTests
         await folder.NewFileAsync(null, typed);
 
         _notice.Reasons.Single().ShouldContain(explained, Case.Insensitive);
-        _notice.Headings.Single().ShouldBe("New file");
+        _notice.Headings.Single().ShouldBe("Новый файл");
         _creator.CreatedFiles.ShouldBeEmpty();
         _events.ShouldBeEmpty();
     }

@@ -32,7 +32,7 @@ public sealed class FileSystemEntryCreator : IEntryCreator
         var target = Path.GetFullPath(path);
         if (Path.Exists(target))
         {
-            return Task.FromException(new IOException("A file or folder with that name already exists."));
+            return Task.FromException(new IOException("Файл или папка с таким именем уже существует."));
         }
 
         try

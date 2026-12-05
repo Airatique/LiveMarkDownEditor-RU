@@ -126,13 +126,13 @@ public sealed class ExportViewModel : ObservableObject
     /// <summary>The Watched File's name with an .html extension, so exporting note.md proposes note.html.</summary>
     private static string SuggestedFileName(EditorSessionViewModel session) =>
         session.FilePath is null
-            ? "Untitled.html"
+            ? "Без названия.html"
             : Path.ChangeExtension(Path.GetFileName(session.FilePath), ".html");
 
     /// <summary>The Watched File's name with a .pdf extension, so exporting note.md proposes note.pdf.</summary>
     private static string SuggestedPdfName(EditorSessionViewModel session) =>
         session.FilePath is null
-            ? "Untitled.pdf"
+            ? "Без названия.pdf"
             : Path.ChangeExtension(Path.GetFileName(session.FilePath), ".pdf");
 
     /// <summary>

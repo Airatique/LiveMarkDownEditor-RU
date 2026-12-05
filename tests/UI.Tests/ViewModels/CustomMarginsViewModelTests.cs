@@ -1,3 +1,4 @@
+using System.Globalization;
 using Shouldly;
 using UI.Core;
 using UI.ViewModels;
@@ -17,21 +18,23 @@ public sealed class CustomMarginsViewModelTests
     {
         var viewModel = new CustomMarginsViewModel(PrintMargins.For(MarginPreset.Moderate));
 
-        viewModel.Left.ShouldBe("0.75");
+        viewModel.Left.ShouldBe(0.75.ToString(CultureInfo.CurrentCulture));
         viewModel.Top.ShouldBe("1");
-        viewModel.Right.ShouldBe("0.75");
+        viewModel.Right.ShouldBe(0.75.ToString(CultureInfo.CurrentCulture));
         viewModel.Bottom.ShouldBe("1");
     }
 
-    [Fact]
-    public void Accept_AnswersTheMarginsInDeviceUnits_INV061()
+    [Theory]
+    [InlineData("0.5")]
+    [InlineData("0,5")]
+    public void Accept_AnswersTheMarginsInDeviceUnits_INV061(string halfInch)
     {
         var viewModel = new CustomMarginsViewModel(PrintMargins.For(MarginPreset.Normal))
         {
-            Left = "0.5",
-            Top = "0.5",
-            Right = "0.5",
-            Bottom = "0.5",
+            Left = halfInch,
+            Top = halfInch,
+            Right = halfInch,
+            Bottom = halfInch,
         };
 
         viewModel.AcceptCommand.Execute(null);

@@ -121,7 +121,7 @@ public sealed partial class MarkdownRichEditor
 
     /// <summary>
     /// A short summary of the Find result shown in the Find Bar: empty when there is no query,
-    /// "No results" when the query matches nothing, or "{ordinal} of {count}" otherwise.
+    /// "Совпадений нет" when the query matches nothing, or "{ordinal} of {count}" otherwise.
     /// </summary>
     public string MatchSummary => (string)GetValue(MatchSummaryProperty);
 
@@ -313,8 +313,8 @@ public sealed partial class MarkdownRichEditor
         }
 
         return _matches.Count == 0
-            ? "No results"
-            : $"{_currentMatch + 1} of {_matches.Count}";
+            ? "Совпадений нет"
+            : $"{_currentMatch + 1} из {_matches.Count}";
     }
 
     private void ScrollCurrentMatchIntoView()

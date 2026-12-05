@@ -42,7 +42,7 @@ public sealed class EditorSessionViewModelTests
         session.Markdown.ShouldBe("");
         session.FilePath.ShouldBeNull();
         session.HasUnsavedEdits.ShouldBeFalse();
-        session.Name.ShouldBe("Untitled");
+        session.Name.ShouldBe("Без названия");
     }
 
     [Fact]

@@ -14,6 +14,37 @@ namespace UI.Tests.ViewModels;
 public sealed class DiagramBuilderViewModelTests
 {
     [Fact]
+    public void Insert_WithoutChangingImportedFlowchart_PreservesCommentsAndStyles()
+    {
+        const string source = "flowchart LR\n    %% Проверка\n    A[\"Ёжик\"] --> B[\"Готово\"]\n    style A fill:#cdf";
+        var builder = new DiagramBuilderViewModel(source);
+        builder.InsertCommand.Execute(null);
+        builder.Result.ShouldBe(source);
+    }
+
+    [Fact]
+    public void Insert_UnsupportedSequence_CannotReplaceItWithAnEmptyFlowchart()
+    {
+        var builder = new DiagramBuilderViewModel("sequenceDiagram\n    А->>Б: Привет");
+        builder.InsertCommand.CanExecute(null).ShouldBeFalse();
+        builder.InsertCommand.Execute(null);
+        builder.Result.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Insert_ChangingImportedFlowchart_RequiresExplicitConversion()
+    {
+        var builder = new DiagramBuilderViewModel("flowchart LR\n    A --> B\n    %% Авторская пометка");
+        builder.AddNodeCommand.Execute(null);
+        builder.InsertCommand.CanExecute(null).ShouldBeFalse();
+        builder.AllowConversion = true;
+        builder.InsertCommand.CanExecute(null).ShouldBeTrue();
+        builder.InsertCommand.Execute(null);
+        builder.Result.ShouldBe(builder.MermaidSource);
+        builder.Result!.ShouldContain("Блок");
+    }
+
+    [Fact]
     public void New_FromNull_StartsEmpty()
     {
         var builder = new DiagramBuilderViewModel(existingSource: null);
@@ -74,8 +105,8 @@ public sealed class DiagramBuilderViewModelTests
     public void MermaidSource_MatchesTheDomainEmit_INV051()
     {
         var expected = DiagramGraph.Empty(DiagramKind.Flowchart, FlowDirection.TopDown)
-            .AddNode("Node", NodeShape.Rectangle)
-            .AddNode("Node", NodeShape.Rectangle);
+            .AddNode("Блок", NodeShape.Rectangle)
+            .AddNode("Блок", NodeShape.Rectangle);
         var withEdge = expected.Connect(expected.Nodes[0].Id, expected.Nodes[1].Id, label: null, EdgeKind.Arrow);
 
         var builder = new DiagramBuilderViewModel(existingSource: null);
@@ -107,7 +138,7 @@ public sealed class DiagramBuilderViewModelTests
         builder.SelectedNodeShape = NodeShape.Diamond;
 
         builder.Nodes[0].Shape.ShouldBe(NodeShape.Diamond);
-        builder.MermaidSource.ShouldContain("{\"Node\"}");
+        builder.MermaidSource.ShouldContain("{\"Блок\"}");
     }
 
     [Fact]
@@ -180,7 +211,7 @@ public sealed class DiagramBuilderViewModelTests
 
         builder.DialogResult.ShouldBe(true);
         builder.Result.ShouldBe(builder.MermaidSource);
-        builder.Result.ShouldContain("\"Start\"");
+        builder.Result.ShouldNotBeNull().ShouldContain("\"Start\"");
     }
 
     [Fact]

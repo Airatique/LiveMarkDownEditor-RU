@@ -143,10 +143,10 @@ public sealed class DiagramBuilderViewModelKindTests
     }
 
     [Theory]
-    [InlineData(DiagramKind.Flowchart, "Node")]
-    [InlineData(DiagramKind.StateDiagram, "State")]
-    [InlineData(DiagramKind.ClassDiagram, "Class")]
-    [InlineData(DiagramKind.EntityRelationshipDiagram, "Entity")]
+    [InlineData(DiagramKind.Flowchart, "Блок")]
+    [InlineData(DiagramKind.StateDiagram, "Состояние")]
+    [InlineData(DiagramKind.ClassDiagram, "Класс")]
+    [InlineData(DiagramKind.EntityRelationshipDiagram, "Сущность")]
     public void AddNode_NamesTheNewNodeAfterWhatTheKindCallsOne(DiagramKind kind, string expected)
     {
         var builder = new DiagramBuilderViewModel(existingSource: null) { Kind = kind };

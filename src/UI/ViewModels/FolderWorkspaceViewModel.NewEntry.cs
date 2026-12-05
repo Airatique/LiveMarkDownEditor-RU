@@ -68,7 +68,7 @@ public sealed partial class FolderWorkspaceViewModel
     /// <param name="selected">The Selected Folder Entry when New Folder began, or <see langword="null"/>.</param>
     /// <param name="entryName">The Entry Name the user typed.</param>
     public Task NewFolderAsync(FolderEntry? selected, string? entryName) =>
-        Folder is { } folder ? CreateAsync("New folder", folder.NewFolder(selected, entryName)) : Task.CompletedTask;
+        Folder is { } folder ? CreateAsync("Новая папка", folder.NewFolder(selected, entryName)) : Task.CompletedTask;
 
     /// <summary>
     /// New File (INV-086): exactly New Folder's steps for the Folder Tree's New File rule, after which the
@@ -79,7 +79,7 @@ public sealed partial class FolderWorkspaceViewModel
     /// <param name="selected">The Selected Folder Entry when New File began, or <see langword="null"/>.</param>
     /// <param name="entryName">The Entry Name the user typed.</param>
     public Task NewFileAsync(FolderEntry? selected, string? entryName) =>
-        Folder is { } folder ? CreateAsync("New file", folder.NewFile(selected, entryName)) : Task.CompletedTask;
+        Folder is { } folder ? CreateAsync("Новый файл", folder.NewFile(selected, entryName)) : Task.CompletedTask;
 
     private async Task CreateAsync(string heading, EntryCreation creation)
     {
@@ -102,7 +102,7 @@ public sealed partial class FolderWorkspaceViewModel
         }
         catch (IOException exception)
         {
-            _newEntryNotice.Explain(heading, $"“{creation.Name}” could not be created. {exception.Message}");
+            _newEntryNotice.Explain(heading, $"Не удалось создать «{creation.Name}». {exception.Message}");
             return;
         }
 
@@ -133,13 +133,13 @@ public sealed partial class FolderWorkspaceViewModel
 
     private static string ReasonFor(EntryCreation creation) => creation.Refusal switch
     {
-        NameRefusal.Blank => "A file or folder name must be provided.",
-        NameRefusal.StartsWithSeparator => "A file or folder name can’t start with a separator (/ or \\).",
+        NameRefusal.Blank => "Введите имя файла или папки.",
+        NameRefusal.StartsWithSeparator => "Имя файла или папки не может начинаться с / или \\.",
         NameRefusal.InvalidCharacter =>
-            "A file or folder name can’t contain any of these characters: : * ? \" < > |",
+            "В имени файла или папки недопустимы символы : * ? \" < > |",
         NameRefusal.ReservedName =>
-            $"“{creation.Name}” uses a name Windows keeps for itself, so no file or folder can have it.",
-        NameRefusal.NameTaken => $"There is already a file or folder named “{creation.Name}” here.",
-        _ => $"“{creation.Name}” could not be created.",
+            $"Имя «{creation.Name}» зарезервировано Windows. Введите другое имя.",
+        NameRefusal.NameTaken => $"Здесь уже есть файл или папка «{creation.Name}».",
+        _ => $"Не удалось создать «{creation.Name}».",
     };
 }

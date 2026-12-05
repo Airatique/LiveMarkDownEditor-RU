@@ -45,7 +45,7 @@ public sealed class EditorGutter : Canvas
     private readonly LineNumberColumn _numberColumn = new(NumberColumnWidth);
     private FlowDocument? _numberedDocument;
 
-    /// <summary>Identifies the <see cref="Editor"/> dependency property.</summary>
+    /// <summary>Identifies the <see cref="Документ"/> dependency property.</summary>
     public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
         nameof(Editor),
         typeof(MarkdownRichEditor),
@@ -506,7 +506,7 @@ public sealed class EditorGutter : Canvas
             Width = ChevronColumnWidth,
             TextAlignment = TextAlignment.Center,
             Cursor = Cursors.Hand,
-            ToolTip = folded ? "Expand section" : "Collapse section",
+            ToolTip = folded ? "Развернуть раздел" : "Свернуть раздел",
         };
         SetLeft(chevron, _numberColumn.Width + ChevronGap);
         // Centre the small chevron on the (possibly taller) heading line.

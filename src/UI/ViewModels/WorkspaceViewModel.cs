@@ -100,6 +100,8 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         NewCommand = new AsyncRelayCommand(NewDocumentAsync);
         SaveAsCommand = new AsyncRelayCommand(SaveAsActiveAsync, () => ActiveSession is not null);
         OpenCommand = new AsyncRelayCommand(OpenAsync);
+        OpenUserGuideCommand = new AsyncRelayCommand(() =>
+            OpenPathAsync(Path.Combine(AppContext.BaseDirectory, "Руководство.md")));
         SaveCommand = new AsyncRelayCommand(SaveActiveAsync, CanSaveActive);
         CloseSessionCommand = new AsyncRelayCommand<EditorSessionViewModel>(CloseSessionAsync);
         OpenRecentCommand = new AsyncRelayCommand<string>(OpenRecentAsync);
@@ -240,6 +242,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     /// <summary>Saves the Active Session, prompting for a path when it has no Watched File yet.</summary>
     public ICommand SaveCommand { get; }
 
+    /// <summary>Opens the Russian user guide shipped with the application in a document tab.</summary>
+    public ICommand OpenUserGuideCommand { get; }
+
     /// <summary>Closes a Tab, prompting to save when it has unsaved edits (INV-010). Parameter: the session.</summary>
     public ICommand CloseSessionCommand { get; }
 
@@ -365,28 +370,42 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     /// <param name="session">The Editor Session whose Tab is being closed.</param>
     public async Task CloseSessionAsync(EditorSessionViewModel? session)
     {
-        if (session is null)
+        if (session is null || !await ConfirmSessionCloseAsync(session).ConfigureAwait(true))
         {
             return;
         }
 
-        if (session.HasUnsavedEdits)
-        {
-            var decision = _unsavedEditsPrompt.Confirm(session.Name);
-            if (decision == UnsavedEditsDecision.Cancel)
-            {
-                return;
-            }
+        RemoveSession(session);
+        await PersistStateAsync().ConfigureAwait(true);
+    }
 
-            // Save chosen but the save-as prompt was cancelled → abort the close, keep the Tab.
-            if (decision == UnsavedEditsDecision.Save && !await TrySaveAsync(session).ConfigureAwait(true))
+    /// <summary>Checks every modified document before exiting, keeping the open tabs available for session restore.</summary>
+    public async Task<bool> ConfirmWindowCloseAsync()
+    {
+        foreach (var session in Sessions.ToArray())
+        {
+            if (!await ConfirmSessionCloseAsync(session).ConfigureAwait(true))
             {
-                return;
+                return false;
             }
         }
 
-        RemoveSession(session);
-        await PersistStateAsync().ConfigureAwait(true);
+        return true;
+    }
+
+    private async Task<bool> ConfirmSessionCloseAsync(EditorSessionViewModel session)
+    {
+        if (!session.HasUnsavedEdits)
+        {
+            return true;
+        }
+
+        return _unsavedEditsPrompt.Confirm(session.Name) switch
+        {
+            UnsavedEditsDecision.Discard => true,
+            UnsavedEditsDecision.Save => await TrySaveAsync(session).ConfigureAwait(true),
+            _ => false,
+        };
     }
 
     private bool CanSaveActive() =>

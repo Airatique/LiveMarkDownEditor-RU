@@ -164,8 +164,8 @@ public sealed class EditorSessionViewModel : ObservableObject, IDisposable
         private set => Set(ref _changeHighlight, value);
     }
 
-    /// <summary>The Watched File's name, or "Untitled" when unsaved. Shown on the session's Tab.</summary>
-    public string Name => FilePath is null ? "Untitled" : Path.GetFileName(FilePath);
+    /// <summary>The Watched File's name, or "Без названия" when unsaved. Shown on the session's Tab.</summary>
+    public string Name => FilePath is null ? "Без названия" : Path.GetFileName(FilePath);
 
     /// <summary>
     /// The Tab Tip: what this session's Tab shows on hover. The Tab shows the Watched File's
@@ -173,7 +173,7 @@ public sealed class EditorSessionViewModel : ObservableObject, IDisposable
     /// name are otherwise indistinguishable. An unsaved session has no Watched File and so no path to
     /// show, and says so rather than repeating the bare name (INV-073).
     /// </summary>
-    public string TabTip => FilePath ?? "Not saved yet — this document has no file on disk.";
+    public string TabTip => FilePath ?? "Документ пока не сохранён на диске.";
 
     /// <summary>
     /// Whether this session's Tab is a Pinned Tab: shown in the Pinned Row above the ordinary Tabs and

@@ -20,16 +20,16 @@ public sealed class LinkPromptViewModel : INotifyPropertyChanged
     {
         Title = kind switch
         {
-            LinkPromptKind.Image => "Insert image",
-            LinkPromptKind.Video => "Insert video",
-            _ => "Insert link",
+            LinkPromptKind.Image => "Вставить изображение",
+            LinkPromptKind.Video => "Вставить видео",
+            _ => "Вставить ссылку",
         };
-        TextLabel = kind == LinkPromptKind.Link ? "Text" : "Alt text";
+        TextLabel = kind == LinkPromptKind.Link ? "Текст" : "Описание";
         UrlLabel = kind switch
         {
-            LinkPromptKind.Image => "Image URL",
-            LinkPromptKind.Video => "Video URL",
-            _ => "Link URL",
+            LinkPromptKind.Image => "Адрес изображения",
+            LinkPromptKind.Video => "Адрес видео",
+            _ => "Адрес ссылки",
         };
         _text = proposedText ?? string.Empty;
 
@@ -40,10 +40,10 @@ public sealed class LinkPromptViewModel : INotifyPropertyChanged
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>The Link Prompt's window title — "Insert link", "Insert image", or "Insert video".</summary>
+    /// <summary>The Link Prompt's window title — "Вставить ссылку", "Вставить изображение", or "Вставить видео".</summary>
     public string Title { get; }
 
-    /// <summary>The label beside the text box — "Text" for a Link, "Alt text" for an Image or a Video.</summary>
+    /// <summary>The label beside the text box — "Текст" for a Link, "Описание" for an Image or a Video.</summary>
     public string TextLabel { get; }
 
     /// <summary>The label beside the URL box.</summary>

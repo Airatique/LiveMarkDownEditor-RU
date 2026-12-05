@@ -62,8 +62,8 @@ public sealed class FolderWorkspaceViewModelRenameFileTests
     }
 
     [Theory]
-    [InlineData("", "blank")]
-    [InlineData("what?", "character")]
+    [InlineData("", "Введите имя")]
+    [InlineData("what?", "символы")]
     [InlineData("CON", "CON.md")]
     [InlineData("other", "other.md")]
     public async Task Rename_ToANameThatIsRefused_ExplainsWhy_AndChangesNothing_INV082(string typed, string explained)

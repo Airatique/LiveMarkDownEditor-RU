@@ -28,7 +28,7 @@ public sealed class RecycleBinFileDeleter : IFileDeleter
         var fullPath = Path.GetFullPath(path);
         if (!File.Exists(fullPath))
         {
-            return Task.FromException(new FileNotFoundException("The file to delete does not exist.", fullPath));
+            return Task.FromException(new FileNotFoundException("Файл для удаления не найден.", fullPath));
         }
 
         var operation = new ShFileOpStruct
@@ -43,12 +43,12 @@ public sealed class RecycleBinFileDeleter : IFileDeleter
         var result = SHFileOperation(ref operation);
         if (operation.AnyOperationsAborted)
         {
-            return Task.FromException(new OperationCanceledException($"Deleting '{fullPath}' was cancelled."));
+            return Task.FromException(new OperationCanceledException($"Удаление файла «{fullPath}» отменено."));
         }
 
         return result == 0
             ? Task.CompletedTask
-            : Task.FromException(new IOException($"Could not delete '{fullPath}' (shell error 0x{result:X})."));
+            : Task.FromException(new IOException($"Не удалось удалить «{fullPath}» (код Windows 0x{result:X})."));
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")]

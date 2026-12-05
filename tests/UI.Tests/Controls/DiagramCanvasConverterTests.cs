@@ -35,14 +35,14 @@ public sealed class DiagramCanvasConverterTests
     }
 
     [Theory]
-    [InlineData(DiagramKind.Flowchart, "Flowchart")]
-    [InlineData(DiagramKind.StateDiagram, "State diagram")]
-    [InlineData(DiagramKind.ClassDiagram, "Class diagram")]
-    [InlineData(DiagramKind.EntityRelationshipDiagram, "Entity relationship diagram")]
-    [InlineData(EdgeKind.OneToMany, "One to many")]
-    [InlineData(EdgeKind.Arrow, "Arrow")]
-    [InlineData(FlowDirection.LeftRight, "Left right")]
-    [InlineData(NodeShape.Terminal, "Terminal")]
+    [InlineData(DiagramKind.Flowchart, "Блок-схема")]
+    [InlineData(DiagramKind.StateDiagram, "Диаграмма состояний")]
+    [InlineData(DiagramKind.ClassDiagram, "Диаграмма классов")]
+    [InlineData(DiagramKind.EntityRelationshipDiagram, "Сущность — связь")]
+    [InlineData(EdgeKind.OneToMany, "Один ко многим")]
+    [InlineData(EdgeKind.Arrow, "Стрелка")]
+    [InlineData(FlowDirection.LeftRight, "Слева направо")]
+    [InlineData(NodeShape.Terminal, "Начало / конец")]
     public void APickersTerm_IsSpelledAsWords(object term, string expected) =>
         new PascalCaseWordsConverter()
             .Convert(term, typeof(string), null, CultureInfo.InvariantCulture)

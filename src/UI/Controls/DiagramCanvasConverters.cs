@@ -1,9 +1,9 @@
 using System.Globalization;
-using System.Text;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
 using Domain;
+using FlowDirection = Domain.FlowDirection;
 using UI.ViewModels;
 
 namespace UI.Controls;
@@ -129,36 +129,42 @@ public sealed class MidpointConverter : IMultiValueConverter
 }
 
 /// <summary>
-/// Spells a term the Diagram Builder's pickers show as words — <c>EntityRelationshipDiagram</c> reads
-/// "Entity relationship diagram", <c>OneToMany</c> reads "One to many". Presentation only: the terms
-/// themselves stay the ubiquitous language's, and nothing converts back.
+/// Russian display names for the Diagram Builder. Mermaid serialization uses the original enum values.
 /// </summary>
 public sealed class PascalCaseWordsConverter : IValueConverter
 {
     /// <inheritdoc />
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        var text = value?.ToString();
-        if (string.IsNullOrEmpty(text))
+        => value switch
         {
-            return string.Empty;
-        }
-
-        var words = new StringBuilder(text.Length + 8);
-        foreach (var character in text)
-        {
-            if (char.IsUpper(character) && words.Length > 0)
-            {
-                words.Append(' ').Append(char.ToLower(character, culture));
-            }
-            else
-            {
-                words.Append(character);
-            }
-        }
-
-        return words.ToString();
-    }
+            DiagramKind.Flowchart => "Блок-схема",
+            DiagramKind.StateDiagram => "Диаграмма состояний",
+            DiagramKind.ClassDiagram => "Диаграмма классов",
+            DiagramKind.EntityRelationshipDiagram => "Сущность — связь",
+            FlowDirection.TopDown => "Сверху вниз",
+            FlowDirection.LeftRight => "Слева направо",
+            FlowDirection.BottomUp => "Снизу вверх",
+            FlowDirection.RightLeft => "Справа налево",
+            NodeShape.Rectangle => "Прямоугольник",
+            NodeShape.Rounded => "Скруглённый блок",
+            NodeShape.Stadium => "Овал",
+            NodeShape.Diamond => "Ромб",
+            NodeShape.Circle => "Круг",
+            NodeShape.Terminal => "Начало / конец",
+            EdgeKind.Arrow => "Стрелка",
+            EdgeKind.Dotted => "Пунктирная стрелка",
+            EdgeKind.Thick => "Жирная стрелка",
+            EdgeKind.Open => "Линия",
+            EdgeKind.Inheritance => "Наследование",
+            EdgeKind.Composition => "Композиция",
+            EdgeKind.Aggregation => "Агрегация",
+            EdgeKind.Dependency => "Зависимость",
+            EdgeKind.OneToOne => "Один к одному",
+            EdgeKind.OneToMany => "Один ко многим",
+            EdgeKind.ManyToOne => "Многие к одному",
+            EdgeKind.ManyToMany => "Многие ко многим",
+            _ => value?.ToString() ?? string.Empty,
+        };
 
     /// <inheritdoc />
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

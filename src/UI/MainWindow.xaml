@@ -7,7 +7,8 @@
         xmlns:core="clr-namespace:UI.Core"
         xmlns:viewModels="clr-namespace:UI.ViewModels"
         mc:Ignorable="d"
-        Title="{Binding ActiveSession.Title, StringFormat='{}{0} — LiveMarkDownEditor', FallbackValue='LiveMarkDownEditor'}"
+        Language="ru-RU"
+        Title="{Binding ActiveSession.Title, StringFormat='{}{0} — LiveMarkDownEditor RU', FallbackValue='LiveMarkDownEditor RU'}"
         Icon="pack://application:,,,/Assets/app.ico"
         Height="680" Width="1120"
         WindowStartupLocation="CenterScreen"
@@ -15,6 +16,7 @@
         TextOptions.TextFormattingMode="Ideal">
 
     <Window.InputBindings>
+        <KeyBinding Key="F1" Command="{Binding OpenUserGuideCommand}" />
         <KeyBinding Modifiers="Ctrl" Key="N" Command="{Binding NewCommand}" />
         <KeyBinding Modifiers="Ctrl" Key="O" Command="{Binding OpenCommand}" />
         <KeyBinding Modifiers="Ctrl" Key="S" Command="{Binding SaveCommand}" />
@@ -54,8 +56,8 @@
                         Command="{Binding DataContext.CloseSessionCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                         CommandParameter="{Binding}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Close tab"
-                                             Detail="Close this document. You'll be asked before losing any unsaved edits." Gesture="Ctrl+W" />
+                        <controls:CommandTip Heading="Закрыть вкладку"
+                                             Detail="Закрыть этот документ. Перед потерей несохранённых изменений появится запрос подтверждения." Gesture="Ctrl+W" />
                     </Button.ToolTip>
                 </Button>
             </StackPanel>
@@ -82,12 +84,12 @@
                         <MenuItem CommandParameter="{Binding}">
                             <MenuItem.Style>
                                 <Style TargetType="MenuItem" BasedOn="{StaticResource CommandMenuEntry}">
-                                    <Setter Property="Header" Value="Pin tab" />
+                                    <Setter Property="Header" Value="Закрепить вкладку" />
                                     <Setter Property="Command"
                                             Value="{Binding PlacementTarget.Tag.PinTabCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsPinned}" Value="True">
-                                            <Setter Property="Header" Value="Unpin tab" />
+                                            <Setter Property="Header" Value="Открепить вкладку" />
                                             <Setter Property="Command"
                                                     Value="{Binding PlacementTarget.Tag.UnpinTabCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                                         </DataTrigger>
@@ -96,12 +98,12 @@
                             </MenuItem.Style>
                         </MenuItem>
                         <Separator Style="{StaticResource MenuSeparator}" />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Close tab"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Закрыть вкладку"
                                   Command="{Binding PlacementTarget.Tag.CloseSessionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                   CommandParameter="{Binding}" />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Close all tabs"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Закрыть все вкладки"
                                   Command="{Binding PlacementTarget.Tag.CloseAllTabsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Close all but pinned"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Закрыть все, кроме закреплённых"
                                   Command="{Binding PlacementTarget.Tag.CloseAllButPinnedCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                     </ContextMenu>
                 </Setter.Value>
@@ -114,10 +116,10 @@
             <Button Margin="0,0,0,8" Padding="4,10" Background="Transparent" Focusable="False"
                     Command="{Binding DataContext.ToggleFlyoutCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                     CommandParameter="{Binding Panel}"
-                    AutomationProperties.Name="{Binding Title, StringFormat='Open the {0} panel'}">
+                    AutomationProperties.Name="{Binding Title, StringFormat='Открыть панель «{0}»'}">
                 <Button.ToolTip>
                     <controls:CommandTip Heading="{Binding Title}"
-                                         Detail="Slide the panel out over the editor. Pin it there to dock it again." />
+                                         Detail="Отобразить панель поверх редактора. Закрепите её, чтобы вернуть в окно." />
                 </Button.ToolTip>
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
@@ -161,28 +163,28 @@
             <controls:CommandBarPanel Margin="8,6">
                 <Button DockPanel.Dock="Left" Style="{StaticResource IconCommandButton}"
                         Command="{Binding NewCommand}"
-                        AutomationProperties.Name="New document">
+                        AutomationProperties.Name="Новый документ">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="New document"
-                                             Detail="Create a new document: named in place in the selected folder, or saved where you choose when nothing is selected." Gesture="Ctrl+N" />
+                        <controls:CommandTip Heading="Новый документ"
+                                             Detail="Создать документ в выбранной папке или выбрать место его сохранения, если ничего не выбрано." Gesture="Ctrl+N" />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.New}" />
                 </Button>
                 <Button DockPanel.Dock="Left" Style="{StaticResource IconCommandButton}"
                         Command="{Binding OpenCommand}"
-                        AutomationProperties.Name="Open a Markdown file">
+                        AutomationProperties.Name="Открыть файл Markdown">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Open"
-                                             Detail="Open a Markdown file from your computer in a new tab." Gesture="Ctrl+O" />
+                        <controls:CommandTip Heading="Открыть"
+                                             Detail="Открыть файл Markdown с компьютера в новой вкладке." Gesture="Ctrl+O" />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.Open}" />
                 </Button>
                 <Button DockPanel.Dock="Left" Style="{StaticResource IconCommandButton}"
                         Command="{Binding Folder.OpenFolderCommand}"
-                        AutomationProperties.Name="Open a folder">
+                        AutomationProperties.Name="Открыть папку">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Open folder"
-                                             Detail="Browse a folder's Markdown files as a tree in the side panel." />
+                        <controls:CommandTip Heading="Открыть папку"
+                                             Detail="Просматривать файлы Markdown из папки в виде дерева на боковой панели." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.OpenFolder}" />
                 </Button>
@@ -190,11 +192,11 @@
                 <!-- Open Recent: the recently opened or saved files, newest first (INV-037). -->
                 <Menu DockPanel.Dock="Left" Style="{StaticResource CommandMenu}">
                     <MenuItem Style="{StaticResource CommandMenuItem}"
-                              AutomationProperties.Name="Open recent"
+                              AutomationProperties.Name="Недавние файлы"
                               ItemsSource="{Binding RecentFiles}">
                         <MenuItem.ToolTip>
-                            <controls:CommandTip Heading="Open recent"
-                                                 Detail="Reopen a file you recently opened or saved." />
+                            <controls:CommandTip Heading="Недавние файлы"
+                                                 Detail="Повторно открыть файл, который вы недавно открывали или сохраняли." />
                         </MenuItem.ToolTip>
                         <MenuItem.Header>
                             <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.OpenRecent}" />
@@ -216,10 +218,10 @@
                 </Menu>
                 <Button DockPanel.Dock="Left" Style="{StaticResource IconCommandButton}"
                         Command="{Binding SaveCommand}"
-                        AutomationProperties.Name="Save">
+                        AutomationProperties.Name="Сохранить">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Save"
-                                             Detail="Save this document to its file. Ctrl+Shift+S saves it somewhere else (Save As)." Gesture="Ctrl+S" />
+                        <controls:CommandTip Heading="Сохранить"
+                                             Detail="Сохранить документ в текущий файл. Ctrl+Shift+S сохраняет его в другом месте («Сохранить как»)." Gesture="Ctrl+S" />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.Save}" />
                 </Button>
@@ -228,10 +230,10 @@
                      gesture (bound on the window) and is not itself an Export (INV-034). -->
                 <Menu DockPanel.Dock="Left" Style="{StaticResource CommandMenu}">
                     <MenuItem Style="{StaticResource CommandMenuItem}"
-                              AutomationProperties.Name="Export">
+                              AutomationProperties.Name="Экспорт">
                         <MenuItem.ToolTip>
-                            <controls:CommandTip Heading="Export"
-                                                 Detail="Export the document as HTML or PDF, or send it to a printer." />
+                            <controls:CommandTip Heading="Экспорт"
+                                                 Detail="Экспортировать документ в HTML или PDF либо отправить на принтер." />
                         </MenuItem.ToolTip>
                         <MenuItem.Header>
                             <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ExportHtml}" />
@@ -239,60 +241,60 @@
                         <!-- The Command Bar's DataContext (the Workspace) does not flow into a templated
                              MenuItem's Popup, so reach it by RelativeSource — the same form the Open
                              Recent menu uses. Print below is a routed command and needs no DataContext. -->
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Export as HTML"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Экспорт в HTML"
                                   Command="{Binding DataContext.Export.ExportHtmlCommand, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   CommandParameter="{Binding DataContext.ActiveSession, RelativeSource={RelativeSource AncestorType=Menu}}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Export as HTML"
-                                                     Detail="Save the document as an HTML file — a standalone page or a fragment." />
+                                <controls:CommandTip Heading="Экспорт в HTML"
+                                                     Detail="Сохранить документ как файл HTML — отдельную страницу или фрагмент." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ExportHtml}" />
-                                    <TextBlock Text="Export as HTML…" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Экспорт в HTML…" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Export as PDF"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Экспорт в PDF"
                                   Command="{Binding DataContext.Export.ExportPdfCommand, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   CommandParameter="{Binding DataContext.ActiveSession, RelativeSource={RelativeSource AncestorType=Menu}}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Export as PDF"
-                                                     Detail="Save the document as a PDF file, re-laid-out from the Markdown." />
+                                <controls:CommandTip Heading="Экспорт в PDF"
+                                                     Detail="Сохранить документ как файл PDF с новой вёрсткой из Markdown." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ExportPdf}" />
-                                    <TextBlock Text="Export as PDF…" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Экспорт в PDF…" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Print preview"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Предпросмотр печати"
                                   Command="controls:MarkdownEditingCommands.PrintPreview"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Print preview"
-                                                     Detail="See the document laid out into the pages Print would produce." Gesture="Ctrl+Shift+P" />
+                                <controls:CommandTip Heading="Предпросмотр печати"
+                                                     Detail="Просмотреть документ с разбиением на страницы перед печатью." Gesture="Ctrl+Shift+P" />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.PrintPreview}" />
-                                    <TextBlock Text="Print preview…  (Ctrl+Shift+P)" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Предпросмотр печати…  (Ctrl+Shift+P)" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Print"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Печать"
                                   Command="controls:MarkdownEditingCommands.Print"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Print"
-                                                     Detail="Send the document to a printer, or to Microsoft Print to PDF." Gesture="Ctrl+P" />
+                                <controls:CommandTip Heading="Печать"
+                                                     Detail="Отправить документ на принтер или в Microsoft Print to PDF." Gesture="Ctrl+P" />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.Print}" />
-                                    <TextBlock Text="Print…  (Ctrl+P)" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Печать…  (Ctrl+P)" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
@@ -305,10 +307,10 @@
                      near-identical glyphs would separate the levels far less than the words do. -->
                 <Menu DockPanel.Dock="Left" Style="{StaticResource CommandMenu}">
                     <MenuItem Style="{StaticResource CommandMenuItem}"
-                              AutomationProperties.Name="Heading level">
+                              AutomationProperties.Name="Уровень заголовка">
                         <MenuItem.ToolTip>
-                            <controls:CommandTip Heading="Heading level"
-                                                 Detail="Make the current line a heading (Ctrl+1–6), or a normal paragraph again (Ctrl+0)." />
+                            <controls:CommandTip Heading="Уровень заголовка"
+                                                 Detail="Сделать текущую строку заголовком (Ctrl+1–6) или снова обычным абзацем (Ctrl+0)." />
                         </MenuItem.ToolTip>
                         <MenuItem.Header>
                             <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.SetHeadingLevel}" />
@@ -316,101 +318,101 @@
                         <!-- Paragraph leads the list: Set Heading Level never toggles, so this is a
                              Heading's only way back to plain text (INV-027). Trailing the levels, it
                              read as an afterthought and was missed. -->
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Paragraph  (Ctrl+0)"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Абзац  (Ctrl+0)"
                                   Command="controls:MarkdownEditingCommands.SetHeadingLevel"
                                   CommandParameter="0" CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Paragraph"
-                                                     Detail="Turn the heading at the cursor back into normal text." Gesture="Ctrl+0" />
+                                <controls:CommandTip Heading="Абзац"
+                                                     Detail="Преобразовать заголовок в позиции курсора в обычный текст." Gesture="Ctrl+0" />
                             </MenuItem.ToolTip>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Heading 1  (Ctrl+1)"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Заголовок 1  (Ctrl+1)"
                                   Command="controls:MarkdownEditingCommands.SetHeadingLevel"
                                   CommandParameter="1" CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Heading 1"
-                                                     Detail="Make the current line a top-level heading." Gesture="Ctrl+1" />
+                                <controls:CommandTip Heading="Заголовок 1"
+                                                     Detail="Сделать текущую строку заголовком первого уровня." Gesture="Ctrl+1" />
                             </MenuItem.ToolTip>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Heading 2  (Ctrl+2)"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Заголовок 2  (Ctrl+2)"
                                   Command="controls:MarkdownEditingCommands.SetHeadingLevel"
                                   CommandParameter="2" CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Heading 2"
-                                                     Detail="Make the current line a level-2 heading." Gesture="Ctrl+2" />
+                                <controls:CommandTip Heading="Заголовок 2"
+                                                     Detail="Сделать текущую строку заголовком второго уровня." Gesture="Ctrl+2" />
                             </MenuItem.ToolTip>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Heading 3  (Ctrl+3)"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Заголовок 3  (Ctrl+3)"
                                   Command="controls:MarkdownEditingCommands.SetHeadingLevel"
                                   CommandParameter="3" CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Heading 3"
-                                                     Detail="Make the current line a level-3 heading." Gesture="Ctrl+3" />
+                                <controls:CommandTip Heading="Заголовок 3"
+                                                     Detail="Сделать текущую строку заголовком третьего уровня." Gesture="Ctrl+3" />
                             </MenuItem.ToolTip>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Heading 4  (Ctrl+4)"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Заголовок 4  (Ctrl+4)"
                                   Command="controls:MarkdownEditingCommands.SetHeadingLevel"
                                   CommandParameter="4" CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Heading 4"
-                                                     Detail="Make the current line a level-4 heading." Gesture="Ctrl+4" />
+                                <controls:CommandTip Heading="Заголовок 4"
+                                                     Detail="Сделать текущую строку заголовком четвёртого уровня." Gesture="Ctrl+4" />
                             </MenuItem.ToolTip>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Heading 5  (Ctrl+5)"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Заголовок 5  (Ctrl+5)"
                                   Command="controls:MarkdownEditingCommands.SetHeadingLevel"
                                   CommandParameter="5" CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Heading 5"
-                                                     Detail="Make the current line a level-5 heading." Gesture="Ctrl+5" />
+                                <controls:CommandTip Heading="Заголовок 5"
+                                                     Detail="Сделать текущую строку заголовком пятого уровня." Gesture="Ctrl+5" />
                             </MenuItem.ToolTip>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Heading 6  (Ctrl+6)"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Заголовок 6  (Ctrl+6)"
                                   Command="controls:MarkdownEditingCommands.SetHeadingLevel"
                                   CommandParameter="6" CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Heading 6"
-                                                     Detail="Make the current line a level-6 heading." Gesture="Ctrl+6" />
+                                <controls:CommandTip Heading="Заголовок 6"
+                                                     Detail="Сделать текущую строку заголовком шестого уровня." Gesture="Ctrl+6" />
                             </MenuItem.ToolTip>
                         </MenuItem>
                     </MenuItem>
                 </Menu>
 
                 <Button DockPanel.Dock="Left" Style="{StaticResource IconFormatButton}"
-                        AutomationProperties.Name="Bold"
+                        AutomationProperties.Name="Полужирный"
                         Command="EditingCommands.ToggleBold" CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Bold"
-                                             Detail="Make the selected text bold, or turn bold text back to normal." Gesture="Ctrl+B" />
+                        <controls:CommandTip Heading="Полужирный"
+                                             Detail="Сделать выделенный текст полужирным или вернуть обычное начертание." Gesture="Ctrl+B" />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleBold}" />
                 </Button>
                 <Button DockPanel.Dock="Left" Style="{StaticResource IconFormatButton}"
-                        AutomationProperties.Name="Italic"
+                        AutomationProperties.Name="Курсив"
                         Command="EditingCommands.ToggleItalic" CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Italic"
-                                             Detail="Italicize the selected text, or turn italic text back to normal." Gesture="Ctrl+I" />
+                        <controls:CommandTip Heading="Курсив"
+                                             Detail="Сделать выделенный текст курсивом или вернуть обычное начертание." Gesture="Ctrl+I" />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleItalic}" />
                 </Button>
                 <Button DockPanel.Dock="Left" Style="{StaticResource IconFormatButton}"
-                        AutomationProperties.Name="Strikethrough"
+                        AutomationProperties.Name="Зачёркивание"
                         Command="controls:MarkdownEditingCommands.ToggleStrikethrough"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Strikethrough"
-                                             Detail="Draw a line through the selected text, or remove it." />
+                        <controls:CommandTip Heading="Зачёркивание"
+                                             Detail="Зачеркнуть выделенный текст или убрать зачёркивание." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleStrikethrough}" />
                 </Button>
                 <Button DockPanel.Dock="Left" Style="{StaticResource IconFormatButton}"
-                        AutomationProperties.Name="Code"
+                        AutomationProperties.Name="Код"
                         Command="controls:MarkdownEditingCommands.ToggleCode"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Code"
-                                             Detail="Format the selection as code — inline on one line, a block across several. Click inside code to remove it." />
+                        <controls:CommandTip Heading="Код"
+                                             Detail="Оформить выделение как код: в строке или в блоке из нескольких строк. Щёлкните внутри кода, чтобы убрать форматирование." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleCode}" />
                 </Button>
@@ -419,53 +421,53 @@
                      stay words, like the Heading and Table dropdowns. -->
                 <Menu DockPanel.Dock="Left" Style="{StaticResource CommandMenu}">
                     <MenuItem Style="{StaticResource CommandMenuItem}"
-                              AutomationProperties.Name="List">
+                              AutomationProperties.Name="Список">
                         <MenuItem.ToolTip>
-                            <controls:CommandTip Heading="List"
-                                                 Detail="Turn the selected lines into a bulleted, numbered, or checklist — or back into paragraphs." />
+                            <controls:CommandTip Heading="Список"
+                                                 Detail="Преобразовать выделенные строки в маркированный, нумерованный список или список задач либо вернуть обычные абзацы." />
                         </MenuItem.ToolTip>
                         <MenuItem.Header>
                             <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleUnorderedList}" />
                         </MenuItem.Header>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Bulleted list"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Маркированный список"
                                   Command="controls:MarkdownEditingCommands.ToggleUnorderedList"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Bulleted list"
-                                                     Detail="Turn the selected lines into a bulleted list, or back into paragraphs." />
+                                <controls:CommandTip Heading="Маркированный список"
+                                                     Detail="Преобразовать выделенные строки в маркированный список или вернуть обычные абзацы." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleUnorderedList}" />
-                                    <TextBlock Text="Bulleted list" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Маркированный список" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Numbered list"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Нумерованный список"
                                   Command="controls:MarkdownEditingCommands.ToggleOrderedList"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Numbered list"
-                                                     Detail="Turn the selected lines into a numbered list, or back into paragraphs." />
+                                <controls:CommandTip Heading="Нумерованный список"
+                                                     Detail="Преобразовать выделенные строки в нумерованный список или вернуть обычные абзацы." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleOrderedList}" />
-                                    <TextBlock Text="Numbered list" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Нумерованный список" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Checklist"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Список задач"
                                   Command="controls:MarkdownEditingCommands.ToggleTaskList"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Checklist"
-                                                     Detail="Turn the selected lines into a checklist with tickable boxes." />
+                                <controls:CommandTip Heading="Список задач"
+                                                     Detail="Преобразовать выделенные строки в список задач с флажками." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleTaskList}" />
-                                    <TextBlock Text="Checklist" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Список задач" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
@@ -477,132 +479,132 @@
                      OverflowGroup="Insert" (INV-054). CollapseOrder 1 collapses it after the View group. -->
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.CollapseOrder="1"
-                        AutomationProperties.Name="Insert link"
+                        AutomationProperties.Name="Вставить ссылку"
                         Command="controls:MarkdownEditingCommands.InsertLink"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Insert link"
-                                             Detail="Turn the selection into a link, or insert a new one." Gesture="Ctrl+K" />
+                        <controls:CommandTip Heading="Вставить ссылку"
+                                             Detail="Преобразовать выделение в ссылку или вставить новую ссылку." Gesture="Ctrl+K" />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.InsertLink}" />
                 </Button>
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.CollapseOrder="1"
-                        AutomationProperties.Name="Insert image"
+                        AutomationProperties.Name="Вставить изображение"
                         Command="controls:MarkdownEditingCommands.InsertImage"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Insert image"
-                                             Detail="Insert an image from a file or web address." />
+                        <controls:CommandTip Heading="Вставить изображение"
+                                             Detail="Вставить изображение из файла или по адресу в интернете." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.InsertImage}" />
                 </Button>
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.CollapseOrder="1"
-                        AutomationProperties.Name="Insert video"
+                        AutomationProperties.Name="Вставить видео"
                         Command="controls:MarkdownEditingCommands.InsertVideo"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Insert video"
-                                             Detail="Insert a video from a file or web address, and play it here in the editor." />
+                        <controls:CommandTip Heading="Вставить видео"
+                                             Detail="Вставить видео из файла или по адресу в интернете и воспроизвести его прямо в редакторе." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.InsertVideo}" />
                 </Button>
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.CollapseOrder="1"
-                        AutomationProperties.Name="Block quote"
+                        AutomationProperties.Name="Цитата"
                         Command="controls:MarkdownEditingCommands.ToggleBlockQuote"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Block quote"
-                                             Detail="Quote the selected paragraphs, or unquote them." />
+                        <controls:CommandTip Heading="Цитата"
+                                             Detail="Сделать выделенные абзацы цитатой или убрать оформление цитаты." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleBlockQuote}" />
                 </Button>
                 <Menu Style="{StaticResource CommandMenu}"
                       controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.CollapseOrder="1">
                     <MenuItem Style="{StaticResource CommandMenuItem}"
-                              AutomationProperties.Name="Table">
+                              AutomationProperties.Name="Таблица">
                         <MenuItem.ToolTip>
-                            <controls:CommandTip Heading="Table"
-                                                 Detail="Insert a table, or add and remove rows and columns in the table at the cursor." />
+                            <controls:CommandTip Heading="Таблица"
+                                                 Detail="Вставить таблицу или добавить и удалить строки и столбцы в таблице в позиции курсора." />
                         </MenuItem.ToolTip>
                         <MenuItem.Header>
                             <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.Table}" />
                         </MenuItem.Header>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Add Table"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Добавить таблицу"
                                   Command="controls:MarkdownEditingCommands.InsertTable"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Add table"
-                                                     Detail="Insert a new three-column table at the cursor." />
+                                <controls:CommandTip Heading="Добавить таблицу"
+                                                     Detail="Вставить новую таблицу из трёх столбцов в позиции курсора." />
                             </MenuItem.ToolTip>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Add Row"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Добавить строку"
                                   Command="controls:MarkdownEditingCommands.AddTableRow"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Add row"
-                                                     Detail="Add a row below the cursor's row in the current table." />
+                                <controls:CommandTip Heading="Добавить строку"
+                                                     Detail="Добавить строку под текущей строкой таблицы." />
                             </MenuItem.ToolTip>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Add Column"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Добавить столбец"
                                   Command="controls:MarkdownEditingCommands.AddTableColumn"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Add column"
-                                                     Detail="Add a column to the right of the cursor's column." />
+                                <controls:CommandTip Heading="Добавить столбец"
+                                                     Detail="Добавить столбец справа от текущего столбца." />
                             </MenuItem.ToolTip>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Remove Row"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Удалить строку"
                                   Command="controls:MarkdownEditingCommands.RemoveTableRow"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Remove row"
-                                                     Detail="Delete the cursor's row from the current table. A table always keeps its header row." />
+                                <controls:CommandTip Heading="Удалить строку"
+                                                     Detail="Удалить текущую строку таблицы. Строка заголовка всегда сохраняется." />
                             </MenuItem.ToolTip>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Remove Column"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" Header="Удалить столбец"
                                   Command="controls:MarkdownEditingCommands.RemoveTableColumn"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Remove column"
-                                                     Detail="Delete the cursor's column from the current table. A table always keeps at least one column." />
+                                <controls:CommandTip Heading="Удалить столбец"
+                                                     Detail="Удалить текущий столбец таблицы. В таблице всегда остаётся хотя бы один столбец." />
                             </MenuItem.ToolTip>
                         </MenuItem>
                     </MenuItem>
                 </Menu>
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.CollapseOrder="1"
-                        AutomationProperties.Name="Diagram builder"
+                        AutomationProperties.Name="Конструктор схем"
                         Command="controls:MarkdownEditingCommands.OpenDiagramBuilder"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Diagram builder"
-                                             Detail="Build a Mermaid flowchart, state, class or ER diagram on a drag-and-drop canvas." Gesture="Ctrl+Shift+D" />
+                        <controls:CommandTip Heading="Конструктор схем"
+                                             Detail="Создать блок-схему, диаграмму состояний, классов или ER-диаграмму Mermaid на холсте с перетаскиванием." Gesture="Ctrl+Shift+D" />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.DiagramBuilder}" />
                 </Button>
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.CollapseOrder="1"
-                        AutomationProperties.Name="Footnote"
+                        AutomationProperties.Name="Сноска"
                         Command="controls:MarkdownEditingCommands.InsertFootnote"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Footnote"
-                                             Detail="Cite a footnote here, and type the note at the end of the document." />
+                        <controls:CommandTip Heading="Сноска"
+                                             Detail="Вставить ссылку на сноску, а текст сноски добавить в конце документа." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.InsertFootnote}" />
                 </Button>
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.CollapseOrder="1"
-                        AutomationProperties.Name="Definition list"
+                        AutomationProperties.Name="Список определений"
                         Command="controls:MarkdownEditingCommands.ToggleDefinitionList"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Definition list"
-                                             Detail="Make the selected paragraphs a term and its definitions, or plain paragraphs again." />
+                        <controls:CommandTip Heading="Список определений"
+                                             Detail="Оформить выделенные абзацы как термин и его определения или вернуть обычные абзацы." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleDefinitionList}" />
                 </Button>
@@ -613,170 +615,170 @@
                       controls:CommandBarPanel.OverflowGroup="Insert" controls:CommandBarPanel.IsOverflow="True"
                       controls:CommandBarPanel.CollapseOrder="1">
                     <MenuItem Style="{StaticResource CommandMenuItem}"
-                              AutomationProperties.Name="Insert">
+                              AutomationProperties.Name="Вставка">
                         <MenuItem.ToolTip>
-                            <controls:CommandTip Heading="Insert"
-                                                 Detail="Insert a link, image, video, table, diagram, footnote, definition list, or block quote." />
+                            <controls:CommandTip Heading="Вставка"
+                                                 Detail="Вставить ссылку, изображение, видео, таблицу, схему, сноску, список определений или цитату." />
                         </MenuItem.ToolTip>
                         <MenuItem.Header>
                             <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.Insert}" />
                         </MenuItem.Header>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Insert link"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Вставить ссылку"
                                   Command="controls:MarkdownEditingCommands.InsertLink"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Insert link"
-                                                     Detail="Turn the selection into a link, or insert a new one." Gesture="Ctrl+K" />
+                                <controls:CommandTip Heading="Вставить ссылку"
+                                                     Detail="Преобразовать выделение в ссылку или вставить новую ссылку." Gesture="Ctrl+K" />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.InsertLink}" />
-                                    <TextBlock Text="Link  (Ctrl+K)" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Ссылка  (Ctrl+K)" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Insert image"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Вставить изображение"
                                   Command="controls:MarkdownEditingCommands.InsertImage"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Insert image"
-                                                     Detail="Insert an image from a file or web address." />
+                                <controls:CommandTip Heading="Вставить изображение"
+                                                     Detail="Вставить изображение из файла или по адресу в интернете." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.InsertImage}" />
-                                    <TextBlock Text="Image" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Изображение" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Insert video"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Вставить видео"
                                   Command="controls:MarkdownEditingCommands.InsertVideo"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Insert video"
-                                                     Detail="Insert a video from a file or web address, and play it here in the editor." />
+                                <controls:CommandTip Heading="Вставить видео"
+                                                     Detail="Вставить видео из файла или по адресу в интернете и воспроизвести его прямо в редакторе." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.InsertVideo}" />
-                                    <TextBlock Text="Video" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Видео" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Block quote"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Цитата"
                                   Command="controls:MarkdownEditingCommands.ToggleBlockQuote"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Block quote"
-                                                     Detail="Quote the selected paragraphs, or unquote them." />
+                                <controls:CommandTip Heading="Цитата"
+                                                     Detail="Сделать выделенные абзацы цитатой или убрать оформление цитаты." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleBlockQuote}" />
-                                    <TextBlock Text="Block quote" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Цитата" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Add Table"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Добавить таблицу"
                                   Command="controls:MarkdownEditingCommands.InsertTable"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Add table"
-                                                     Detail="Insert a new three-column table at the cursor." />
+                                <controls:CommandTip Heading="Добавить таблицу"
+                                                     Detail="Вставить новую таблицу из трёх столбцов в позиции курсора." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.Table}" />
-                                    <TextBlock Text="Table" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Таблица" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Add Row"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Добавить строку"
                                   Command="controls:MarkdownEditingCommands.AddTableRow"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Add row"
-                                                     Detail="Add a row below the cursor's row in the current table." />
+                                <controls:CommandTip Heading="Добавить строку"
+                                                     Detail="Добавить строку под текущей строкой таблицы." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Add row" Margin="32,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Добавить строку" Margin="32,0,0,0" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Add Column"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Добавить столбец"
                                   Command="controls:MarkdownEditingCommands.AddTableColumn"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Add column"
-                                                     Detail="Add a column to the right of the cursor's column." />
+                                <controls:CommandTip Heading="Добавить столбец"
+                                                     Detail="Добавить столбец справа от текущего столбца." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Add column" Margin="32,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Добавить столбец" Margin="32,0,0,0" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Remove Row"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Удалить строку"
                                   Command="controls:MarkdownEditingCommands.RemoveTableRow"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Remove row"
-                                                     Detail="Delete the cursor's row from the current table. A table always keeps its header row." />
+                                <controls:CommandTip Heading="Удалить строку"
+                                                     Detail="Удалить текущую строку таблицы. Строка заголовка всегда сохраняется." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Remove row" Margin="32,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Удалить строку" Margin="32,0,0,0" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Remove Column"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Удалить столбец"
                                   Command="controls:MarkdownEditingCommands.RemoveTableColumn"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Remove column"
-                                                     Detail="Delete the cursor's column from the current table. A table always keeps at least one column." />
+                                <controls:CommandTip Heading="Удалить столбец"
+                                                     Detail="Удалить текущий столбец таблицы. В таблице всегда остаётся хотя бы один столбец." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Remove column" Margin="32,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Удалить столбец" Margin="32,0,0,0" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Diagram builder"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Конструктор схем"
                                   Command="controls:MarkdownEditingCommands.OpenDiagramBuilder"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Diagram builder"
-                                                     Detail="Build a Mermaid flowchart, state, class or ER diagram on a drag-and-drop canvas." Gesture="Ctrl+Shift+D" />
+                                <controls:CommandTip Heading="Конструктор схем"
+                                                     Detail="Создать блок-схему, диаграмму состояний, классов или ER-диаграмму Mermaid на холсте с перетаскиванием." Gesture="Ctrl+Shift+D" />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.DiagramBuilder}" />
-                                    <TextBlock Text="Diagram…  (Ctrl+Shift+D)" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Конструктор схем…  (Ctrl+Shift+D)" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Footnote"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Сноска"
                                   Command="controls:MarkdownEditingCommands.InsertFootnote"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Footnote"
-                                                     Detail="Cite a footnote here, and type the note at the end of the document." />
+                                <controls:CommandTip Heading="Сноска"
+                                                     Detail="Вставить ссылку на сноску, а текст сноски добавить в конце документа." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.InsertFootnote}" />
-                                    <TextBlock Text="Footnote" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Сноска" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Definition list"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Список определений"
                                   Command="controls:MarkdownEditingCommands.ToggleDefinitionList"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Definition list"
-                                                     Detail="Make the selected paragraphs a term and its definitions, or plain paragraphs again." />
+                                <controls:CommandTip Heading="Список определений"
+                                                     Detail="Оформить выделенные абзацы как термин и его определения или вернуть обычные абзацы." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleDefinitionList}" />
-                                    <TextBlock Text="Definition list" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Список определений" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
@@ -790,10 +792,10 @@
                      they collapse to the View dropdown below (INV-054). CollapseOrder 0 collapses first. -->
                 <Button controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0"
                         Command="{Binding Folder.ToggleFolderPanelCommand}"
-                        AutomationProperties.Name="Toggle the folder panel">
+                        AutomationProperties.Name="Показать или скрыть панель папки">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Folder panel"
-                                             Detail="Show or hide the folder browser." />
+                        <controls:CommandTip Heading="Панель папки"
+                                             Detail="Показать или скрыть обозреватель папок." />
                     </Button.ToolTip>
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource IconFormatButton}">
@@ -808,10 +810,10 @@
                 </Button>
                 <Button controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0"
                         Command="{Binding SideDock.ToggleNavigationPanelCommand}"
-                        AutomationProperties.Name="Toggle the navigation panel">
+                        AutomationProperties.Name="Показать или скрыть панель структуры">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Navigation panel"
-                                             Detail="Show or hide the document's outline (its headings)." />
+                        <controls:CommandTip Heading="Панель структуры"
+                                             Detail="Показать или скрыть структуру документа (его заголовки)." />
                     </Button.ToolTip>
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource IconFormatButton}">
@@ -826,10 +828,10 @@
                 </Button>
                 <Button controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0"
                         Command="{Binding ToggleSourcePanelCommand}"
-                        AutomationProperties.Name="Toggle the raw Markdown source panel">
+                        AutomationProperties.Name="Показать или скрыть панель исходного текста Markdown">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Source panel"
-                                             Detail="Show or hide the raw Markdown source beside the editor." />
+                        <controls:CommandTip Heading="Панель исходного текста"
+                                             Detail="Показать или скрыть исходный текст Markdown рядом с редактором." />
                     </Button.ToolTip>
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource IconFormatButton}">
@@ -844,10 +846,10 @@
                 </Button>
                 <Button controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0"
                         Command="{Binding TogglePreviewPanelCommand}"
-                        AutomationProperties.Name="Toggle the diagram preview panel">
+                        AutomationProperties.Name="Показать или скрыть панель предпросмотра схемы">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Diagram preview"
-                                             Detail="Show or hide the live preview of the selected diagram." />
+                        <controls:CommandTip Heading="Предпросмотр схемы"
+                                             Detail="Показать или скрыть предпросмотр выбранной схемы в реальном времени." />
                     </Button.ToolTip>
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource IconFormatButton}">
@@ -862,10 +864,10 @@
                 </Button>
                 <Button controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0"
                         Command="{Binding ToggleEditorPaneCommand}"
-                        AutomationProperties.Name="Toggle the editor pane">
+                        AutomationProperties.Name="Показать или скрыть панель документа">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Editor pane"
-                                             Detail="Show or hide the WYSIWYG editor. The source panel must be docked before the editor can close." />
+                        <controls:CommandTip Heading="Панель документа"
+                                             Detail="Показать или скрыть визуальный редактор. Чтобы закрыть его, сначала закрепите панель исходного текста." />
                     </Button.ToolTip>
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource IconFormatButton}">
@@ -880,10 +882,10 @@
                 </Button>
                 <Button controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0"
                         Command="{Binding TogglePageViewCommand}"
-                        AutomationProperties.Name="Toggle page view">
+                        AutomationProperties.Name="Включить или выключить страничный режим">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Page view"
-                                             Detail="Lay the document out on a fixed-width page, like a word processor." />
+                        <controls:CommandTip Heading="Страничный режим"
+                                             Detail="Отобразить документ на странице фиксированной ширины, как в текстовом процессоре." />
                     </Button.ToolTip>
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource IconFormatButton}">
@@ -901,96 +903,96 @@
                      dropdown (like the Export Menu), so it never joins the View group's overflow. -->
                 <Menu DockPanel.Dock="Left" Style="{StaticResource CommandMenu}">
                     <MenuItem Style="{StaticResource CommandMenuItem}"
-                              AutomationProperties.Name="Page setup">
+                              AutomationProperties.Name="Параметры страницы">
                         <MenuItem.ToolTip>
-                            <controls:CommandTip Heading="Page setup"
-                                                 Detail="Choose the page's orientation and print margins — on screen and in print alike." />
+                            <controls:CommandTip Heading="Параметры страницы"
+                                                 Detail="Выбрать ориентацию страницы и поля печати — одинаково для экрана и печати." />
                         </MenuItem.ToolTip>
                         <MenuItem.Header>
                             <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.PageSetup}" />
                         </MenuItem.Header>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Portrait orientation"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Книжная ориентация"
                                   IsChecked="{Binding DataContext.PageSetup.Orientation, Mode=OneWay, Converter={StaticResource EqualityConverter}, ConverterParameter=Portrait, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.SetPageOrientationCommand, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   CommandParameter="{x:Static core:PageOrientation.Portrait}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Portrait"
-                                                     Detail="The page upright: 8.5 × 11 inches." />
+                                <controls:CommandTip Heading="Книжная"
+                                                     Detail="Страница вертикально: 8,5 × 11 дюймов." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Portrait" VerticalAlignment="Center" />
+                                <TextBlock Text="Книжная" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Landscape orientation"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Альбомная ориентация"
                                   IsChecked="{Binding DataContext.PageSetup.Orientation, Mode=OneWay, Converter={StaticResource EqualityConverter}, ConverterParameter=Landscape, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.SetPageOrientationCommand, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   CommandParameter="{x:Static core:PageOrientation.Landscape}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Landscape"
-                                                     Detail="The page on its side: 11 × 8.5 inches." />
+                                <controls:CommandTip Heading="Альбомная"
+                                                     Detail="Страница горизонтально: 11 × 8,5 дюйма." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Landscape" VerticalAlignment="Center" />
+                                <TextBlock Text="Альбомная" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Normal margins"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Обычные поля"
                                   IsChecked="{Binding DataContext.MarginPreset, Mode=OneWay, Converter={StaticResource EqualityConverter}, ConverterParameter=Normal, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.SetMarginPresetCommand, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   CommandParameter="{x:Static core:MarginPreset.Normal}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Normal margins"
-                                                     Detail="One inch on every side." />
+                                <controls:CommandTip Heading="Обычные поля"
+                                                     Detail="По одному дюйму с каждой стороны." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Normal margins (1&quot;)" VerticalAlignment="Center" />
+                                <TextBlock Text="Обычные поля (1&quot;)" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Narrow margins"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Узкие поля"
                                   IsChecked="{Binding DataContext.MarginPreset, Mode=OneWay, Converter={StaticResource EqualityConverter}, ConverterParameter=Narrow, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.SetMarginPresetCommand, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   CommandParameter="{x:Static core:MarginPreset.Narrow}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Narrow margins"
-                                                     Detail="Half an inch on every side." />
+                                <controls:CommandTip Heading="Узкие поля"
+                                                     Detail="По полдюйма с каждой стороны." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Narrow margins (0.5&quot;)" VerticalAlignment="Center" />
+                                <TextBlock Text="Узкие поля (0,5&quot;)" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Moderate margins"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Средние поля"
                                   IsChecked="{Binding DataContext.MarginPreset, Mode=OneWay, Converter={StaticResource EqualityConverter}, ConverterParameter=Moderate, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.SetMarginPresetCommand, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   CommandParameter="{x:Static core:MarginPreset.Moderate}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Moderate margins"
-                                                     Detail="One inch top and bottom, three-quarters of an inch left and right." />
+                                <controls:CommandTip Heading="Средние поля"
+                                                     Detail="Сверху и снизу — один дюйм, слева и справа — три четверти дюйма." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Moderate margins" VerticalAlignment="Center" />
+                                <TextBlock Text="Средние поля" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Wide margins"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Широкие поля"
                                   IsChecked="{Binding DataContext.MarginPreset, Mode=OneWay, Converter={StaticResource EqualityConverter}, ConverterParameter=Wide, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.SetMarginPresetCommand, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   CommandParameter="{x:Static core:MarginPreset.Wide}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Wide margins"
-                                                     Detail="One inch top and bottom, two inches left and right." />
+                                <controls:CommandTip Heading="Широкие поля"
+                                                     Detail="Сверху и снизу — один дюйм, слева и справа — два дюйма." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Wide margins" VerticalAlignment="Center" />
+                                <TextBlock Text="Широкие поля" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Custom margins"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Пользовательские поля"
                                   IsChecked="{Binding DataContext.MarginPreset, Mode=OneWay, Converter={StaticResource EqualityConverter}, ConverterParameter=Custom, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.EditCustomMarginsCommand, RelativeSource={RelativeSource AncestorType=Menu}}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Custom margins"
-                                                     Detail="Enter the four margins yourself, in inches. Cancelling changes nothing." />
+                                <controls:CommandTip Heading="Пользовательские поля"
+                                                     Detail="Задайте все четыре поля в дюймах. При отмене изменения не сохраняются." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
-                                <TextBlock Text="Custom margins…" VerticalAlignment="Center" />
+                                <TextBlock Text="Пользовательские поля…" VerticalAlignment="Center" />
                             </MenuItem.Header>
                         </MenuItem>
                     </MenuItem>
@@ -999,23 +1001,23 @@
                            controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0" />
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0"
-                        AutomationProperties.Name="Collapse all sections"
+                        AutomationProperties.Name="Свернуть все разделы"
                         Command="controls:MarkdownEditingCommands.CollapseAllFolds"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Collapse all sections"
-                                             Detail="Fold every section so only its heading shows." />
+                        <controls:CommandTip Heading="Свернуть все разделы"
+                                             Detail="Свернуть все разделы так, чтобы остались только их заголовки." />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.CollapseAllFolds}" />
                 </Button>
                 <Button Style="{StaticResource IconFormatButton}"
                         controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.CollapseOrder="0"
-                        AutomationProperties.Name="Expand all sections"
+                        AutomationProperties.Name="Развернуть все разделы"
                         Command="controls:MarkdownEditingCommands.ExpandAllFolds"
                         CommandTarget="{Binding ElementName=Editor}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Expand all sections"
-                                             Detail="Unfold every folded section." Gesture="Ctrl+Shift+M" />
+                        <controls:CommandTip Heading="Развернуть все разделы"
+                                             Detail="Развернуть все свёрнутые разделы." Gesture="Ctrl+Shift+M" />
                     </Button.ToolTip>
                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ExpandAllFolds}" />
                 </Button>
@@ -1026,110 +1028,110 @@
                       controls:CommandBarPanel.OverflowGroup="View" controls:CommandBarPanel.IsOverflow="True"
                       controls:CommandBarPanel.CollapseOrder="0">
                     <MenuItem Style="{StaticResource CommandMenuItem}"
-                              AutomationProperties.Name="View">
+                              AutomationProperties.Name="Вид">
                         <MenuItem.ToolTip>
-                            <controls:CommandTip Heading="View"
-                                                 Detail="Show or hide the panels, and fold or unfold all sections." />
+                            <controls:CommandTip Heading="Вид"
+                                                 Detail="Показать или скрыть панели, свернуть или развернуть все разделы." />
                         </MenuItem.ToolTip>
                         <MenuItem.Header>
                             <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.View}" />
                         </MenuItem.Header>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Toggle the folder panel"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Показать или скрыть панель папки"
                                   IsChecked="{Binding DataContext.Folder.IsFolderPanelVisible, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.Folder.ToggleFolderPanelCommand, RelativeSource={RelativeSource AncestorType=Menu}}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Folder panel"
-                                                     Detail="Show or hide the folder browser." />
+                                <controls:CommandTip Heading="Панель папки"
+                                                     Detail="Показать или скрыть обозреватель папок." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleFolderPanel}" />
-                                    <TextBlock Text="Folder panel" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Панель папки" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Toggle the navigation panel"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Показать или скрыть панель структуры"
                                   IsChecked="{Binding DataContext.SideDock.IsNavigationPanelOpen, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.SideDock.ToggleNavigationPanelCommand, RelativeSource={RelativeSource AncestorType=Menu}}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Navigation panel"
-                                                     Detail="Show or hide the document's outline (its headings)." />
+                                <controls:CommandTip Heading="Панель структуры"
+                                                     Detail="Показать или скрыть структуру документа (его заголовки)." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleNavigationPanel}" />
-                                    <TextBlock Text="Navigation panel" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Панель структуры" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Toggle the raw Markdown source panel"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Показать или скрыть панель исходного текста Markdown"
                                   IsChecked="{Binding DataContext.IsSourcePanelOpen, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.ToggleSourcePanelCommand, RelativeSource={RelativeSource AncestorType=Menu}}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Source panel"
-                                                     Detail="Show or hide the raw Markdown source beside the editor." />
+                                <controls:CommandTip Heading="Панель исходного текста"
+                                                     Detail="Показать или скрыть исходный текст Markdown рядом с редактором." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleSourcePanel}" />
-                                    <TextBlock Text="Source panel" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Панель исходного текста" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Toggle the diagram preview panel"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Показать или скрыть панель предпросмотра схемы"
                                   IsChecked="{Binding DataContext.IsPreviewPanelOpen, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.TogglePreviewPanelCommand, RelativeSource={RelativeSource AncestorType=Menu}}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Diagram preview"
-                                                     Detail="Show or hide the live preview of the selected diagram." />
+                                <controls:CommandTip Heading="Предпросмотр схемы"
+                                                     Detail="Показать или скрыть предпросмотр выбранной схемы в реальном времени." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.TogglePreviewPanel}" />
-                                    <TextBlock Text="Preview panel" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Панель предпросмотра" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Toggle the editor pane"
+                        <MenuItem Style="{StaticResource CommandMenuToggleEntry}" AutomationProperties.Name="Показать или скрыть панель документа"
                                   IsChecked="{Binding DataContext.IsEditorPaneOpen, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Menu}}"
                                   Command="{Binding DataContext.ToggleEditorPaneCommand, RelativeSource={RelativeSource AncestorType=Menu}}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Editor pane"
-                                                     Detail="Show or hide the WYSIWYG editor. The source panel must be docked before the editor can close." />
+                                <controls:CommandTip Heading="Панель документа"
+                                                     Detail="Показать или скрыть визуальный редактор. Чтобы закрыть его, сначала закрепите панель исходного текста." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ToggleEditorPane}" />
-                                    <TextBlock Text="Editor pane" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Панель документа" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Collapse all sections"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Свернуть все разделы"
                                   Command="controls:MarkdownEditingCommands.CollapseAllFolds"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Collapse all sections"
-                                                     Detail="Fold every section so only its heading shows." />
+                                <controls:CommandTip Heading="Свернуть все разделы"
+                                                     Detail="Свернуть все разделы так, чтобы остались только их заголовки." />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.CollapseAllFolds}" />
-                                    <TextBlock Text="Collapse all sections" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Свернуть все разделы" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
-                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Expand all sections"
+                        <MenuItem Style="{StaticResource CommandMenuEntry}" AutomationProperties.Name="Развернуть все разделы"
                                   Command="controls:MarkdownEditingCommands.ExpandAllFolds"
                                   CommandTarget="{Binding ElementName=Editor}">
                             <MenuItem.ToolTip>
-                                <controls:CommandTip Heading="Expand all sections"
-                                                     Detail="Unfold every folded section." Gesture="Ctrl+Shift+M" />
+                                <controls:CommandTip Heading="Развернуть все разделы"
+                                                     Detail="Развернуть все свёрнутые разделы." Gesture="Ctrl+Shift+M" />
                             </MenuItem.ToolTip>
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CommandIcon}" Data="{StaticResource Icon.ExpandAllFolds}" />
-                                    <TextBlock Text="Expand all sections  (Ctrl+Shift+M)" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Развернуть все разделы  (Ctrl+Shift+M)" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
@@ -1139,10 +1141,10 @@
                 <!-- Theme toggle: shows the theme you'd switch to. -->
                 <Button DockPanel.Dock="Right" Style="{StaticResource IconCommandButton}"
                         Command="{Binding Appearance.ToggleThemeCommand}"
-                        AutomationProperties.Name="Toggle light or dark theme">
+                        AutomationProperties.Name="Переключить светлую или тёмную тему">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="Theme"
-                                             Detail="Switch between the light and dark theme." />
+                        <controls:CommandTip Heading="Тема"
+                                             Detail="Переключиться между светлой и тёмной темой." />
                     </Button.ToolTip>
                     <Path>
                         <Path.Style>
@@ -1156,6 +1158,13 @@
                             </Style>
                         </Path.Style>
                     </Path>
+                </Button>
+                <Button Style="{StaticResource IconCommandButton}" Command="{Binding OpenUserGuideCommand}"
+                        Content="?" FontWeight="Bold" AutomationProperties.Name="Руководство пользователя">
+                    <Button.ToolTip>
+                        <controls:CommandTip Heading="Руководство пользователя"
+                                             Detail="Открыть русское руководство в редакторе." Gesture="F1" />
+                    </Button.ToolTip>
                 </Button>
             </controls:CommandBarPanel>
         </Border>
@@ -1173,8 +1182,8 @@
                         FontSize="18" Margin="4,4,8,4" VerticalAlignment="Center"
                         Command="{Binding NewCommand}">
                     <Button.ToolTip>
-                        <controls:CommandTip Heading="New document"
-                                             Detail="Create a new document: named in place in the selected folder, or saved where you choose when nothing is selected." Gesture="Ctrl+N" />
+                        <controls:CommandTip Heading="Новый документ"
+                                             Detail="Создать документ в выбранной папке или выбрать место его сохранения, если ничего не выбрано." Gesture="Ctrl+N" />
                     </Button.ToolTip>
                 </Button>
 
@@ -1210,39 +1219,39 @@
                          Content is set through the Style so the DataTrigger can swap it. -->
                     <Button Command="{Binding ActiveSession.ViewDifferenceCommand}" Margin="4,0">
                         <Button.ToolTip>
-                            <controls:CommandTip Heading="View difference"
-                                                 Detail="Compare your unsaved edits with the version on disk." />
+                            <controls:CommandTip Heading="Показать различия"
+                                                 Detail="Сравнить несохранённые изменения с версией на диске." />
                         </Button.ToolTip>
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource CommandButton}">
-                                <Setter Property="Content" Value="View difference" />
+                                <Setter Property="Content" Value="Показать различия" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ActiveSession.IsDifferenceVisible}" Value="True">
-                                        <Setter Property="Content" Value="Hide difference" />
+                                        <Setter Property="Content" Value="Скрыть различия" />
                                         <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Keep my edits" Style="{StaticResource CommandButton}"
+                    <Button Content="Оставить мои изменения" Style="{StaticResource CommandButton}"
                             Command="{Binding ActiveSession.KeepMyEditsCommand}" Margin="4,0">
                         <Button.ToolTip>
-                            <controls:CommandTip Heading="Keep my edits"
-                                                 Detail="Keep your unsaved edits and ignore the change made on disk." />
+                            <controls:CommandTip Heading="Оставить мои изменения"
+                                                 Detail="Оставить свои изменения и игнорировать изменение файла на диске." />
                         </Button.ToolTip>
                     </Button>
-                    <Button Content="Reload from disk" Style="{StaticResource CommandButton}"
+                    <Button Content="Загрузить с диска" Style="{StaticResource CommandButton}"
                             Command="{Binding ActiveSession.ReloadFromDiskCommand}" Margin="4,0">
                         <Button.ToolTip>
-                            <controls:CommandTip Heading="Reload from disk"
-                                                 Detail="Discard your unsaved edits and load the file's version from disk." />
+                            <controls:CommandTip Heading="Загрузить с диска"
+                                                 Detail="Отменить несохранённые изменения и загрузить версию файла с диска." />
                         </Button.ToolTip>
                     </Button>
                 </StackPanel>
                 <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"
                            Foreground="{DynamicResource ConflictTextBrush}"
-                           Text="This file was changed on disk while you had unsaved edits. Keep your edits or reload the file?" />
+                           Text="Файл на диске был изменён, пока у вас были несохранённые изменения. Оставить свои изменения или загрузить файл с диска?" />
             </DockPanel>
         </Border>
 
@@ -1311,10 +1320,10 @@
                                 <Button Style="{StaticResource IconButton}"
                                         Command="{Binding TogglePinCommand}"
                                         CommandParameter="{Binding DisplayedSideDockPanel}"
-                                        AutomationProperties.Name="Pin or unpin panel">
+                                        AutomationProperties.Name="Закрепить или открепить панель">
                                     <Button.ToolTip>
-                                        <controls:CommandTip Heading="Pin"
-                                                             Detail="Unpin the panel to slide it away to the window's edge; pin it to dock it in place again." />
+                                        <controls:CommandTip Heading="Закрепить"
+                                                             Detail="Открепить панель, чтобы она убиралась к краю окна, или закрепить её в текущем положении." />
                                     </Button.ToolTip>
                                     <Path Width="13" Height="13" Stretch="Uniform" Fill="{x:Null}"
                                           Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.8"
@@ -1334,10 +1343,10 @@
                                 <Button Style="{StaticResource IconButton}"
                                         Command="{Binding ClosePanelCommand}"
                                         CommandParameter="{Binding DisplayedSideDockPanel}"
-                                        AutomationProperties.Name="Close panel">
+                                        AutomationProperties.Name="Закрыть панель">
                                     <Button.ToolTip>
-                                        <controls:CommandTip Heading="Close"
-                                                             Detail="Close this panel. Reopen it any time from the command bar's view controls." />
+                                        <controls:CommandTip Heading="Закрыть"
+                                                             Detail="Закрыть эту панель. Её можно снова открыть через команды вида на панели команд." />
                                     </Button.ToolTip>
                                     <Path Width="11" Height="11" Stretch="Uniform" Fill="{x:Null}"
                                           Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.8"
@@ -1347,10 +1356,10 @@
                             <StackPanel Orientation="Horizontal">
                             <Button Command="{Binding SideDock.SelectFolderTabCommand}"
                                     Visibility="{Binding SideDock.IsFolderTabVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                    AutomationProperties.Name="Folder tab">
+                                    AutomationProperties.Name="Вкладка «Папка»">
                                 <Button.ToolTip>
-                                    <controls:CommandTip Heading="Folder"
-                                                         Detail="Show the open folder's Markdown files." />
+                                    <controls:CommandTip Heading="Папка"
+                                                         Detail="Показать файлы Markdown в открытой папке." />
                                 </Button.ToolTip>
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource CommandButton}">
@@ -1369,15 +1378,15 @@
                                     <Path Width="15" Height="15" Stretch="Uniform" Fill="{x:Null}"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                           StrokeThickness="2" StrokeLineJoin="Round" Data="{StaticResource Icon.Folder}" />
-                                    <TextBlock Text="Folder" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Text="Папка" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12" />
                                 </StackPanel>
                             </Button>
                             <Button Command="{Binding SideDock.SelectNavigationTabCommand}"
                                     Visibility="{Binding SideDock.IsNavigationTabVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                    AutomationProperties.Name="Outline tab">
+                                    AutomationProperties.Name="Вкладка «Структура»">
                                 <Button.ToolTip>
-                                    <controls:CommandTip Heading="Outline"
-                                                         Detail="Show the list of the document's headings." />
+                                    <controls:CommandTip Heading="Структура"
+                                                         Detail="Показать список заголовков документа." />
                                 </Button.ToolTip>
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource CommandButton}">
@@ -1396,7 +1405,7 @@
                                     <Path Width="15" Height="15" Stretch="Uniform" Fill="{x:Null}"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                           StrokeThickness="2" StrokeLineJoin="Round" Data="{StaticResource Icon.ToggleNavigationPanel}" />
-                                    <TextBlock Text="Outline" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Text="Структура" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12" />
                                 </StackPanel>
                             </Button>
                             </StackPanel>
@@ -1419,7 +1428,7 @@
                                 </Style>
                             </DockPanel.Style>
                             <Grid DockPanel.Dock="Top">
-                                <TextBlock Text="{Binding Folder.Folder.Name, TargetNullValue='FOLDER'}"
+                                <TextBlock Text="{Binding Folder.Folder.Name, TargetNullValue='ПАПКА'}"
                                            Margin="14,10,10,6" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"
                                            Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,8,0"
@@ -1429,10 +1438,10 @@
                                     <Button Style="{StaticResource IconButton}" Margin="0,0,2,0"
                                             Command="{x:Static controls:FolderPanel.CreateFile}"
                                             CommandTarget="{Binding ElementName=FolderTree}"
-                                            AutomationProperties.Name="New file">
+                                            AutomationProperties.Name="Новый документ">
                                         <Button.ToolTip>
-                                            <controls:CommandTip Heading="New file"
-                                                                 Detail="Create a document inside the selected folder, beside the selected file, or at the top of the open folder." Gesture="Ctrl+N" />
+                                            <controls:CommandTip Heading="Новый документ"
+                                                                 Detail="Создать документ внутри выбранной папки, рядом с выбранным файлом или в корне открытой папки." Gesture="Ctrl+N" />
                                         </Button.ToolTip>
                                         <Path Width="14" Height="14" Stretch="Uniform" Fill="{x:Null}"
                                               Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="2"
@@ -1444,10 +1453,10 @@
                                     <Button Style="{StaticResource IconButton}" Margin="0,0,2,0"
                                             Command="{x:Static controls:FolderPanel.CreateFolder}"
                                             CommandTarget="{Binding ElementName=FolderTree}"
-                                            AutomationProperties.Name="New folder">
+                                            AutomationProperties.Name="Новая папка">
                                         <Button.ToolTip>
-                                            <controls:CommandTip Heading="New folder"
-                                                                 Detail="Create a folder inside the selected folder, beside the selected file, or at the top of the open folder." />
+                                            <controls:CommandTip Heading="Новая папка"
+                                                                 Detail="Создать папку внутри выбранной папки, рядом с выбранным файлом или в корне открытой папки." />
                                         </Button.ToolTip>
                                         <Path Width="14" Height="14" Stretch="Uniform" Fill="{x:Null}"
                                               Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="2"
@@ -1456,10 +1465,10 @@
                                     </Button>
                                     <Button Style="{StaticResource IconButton}"
                                             Command="{Binding Folder.RefreshCommand}"
-                                            AutomationProperties.Name="Refresh the folder">
+                                            AutomationProperties.Name="Обновить папку">
                                         <Button.ToolTip>
-                                            <controls:CommandTip Heading="Refresh"
-                                                                 Detail="Rescan the open folder for added, removed, or renamed files and folders." />
+                                            <controls:CommandTip Heading="Обновить"
+                                                                 Detail="Повторно проверить открытую папку на наличие добавленных, удалённых или переименованных файлов и папок." />
                                         </Button.ToolTip>
                                         <Path Width="14" Height="14" Stretch="Uniform" Fill="{x:Null}"
                                               Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="2"
@@ -1472,9 +1481,9 @@
                                  Escape clears the query and returns to the tree. Ctrl+E focuses the box. -->
                             <TextBox DockPanel.Dock="Top" Margin="10,0,10,6"
                                      Style="{StaticResource FindBarTextBox}"
-                                     controls:Watermark.Text="Go to file (Ctrl+E)"
+                                     controls:Watermark.Text="Перейти к файлу (Ctrl+E)"
                                      controls:FocusOnRequest.Request="{Binding Folder.GoToFile.FocusRequest}"
-                                     AutomationProperties.Name="Go to file"
+                                     AutomationProperties.Name="Перейти к файлу"
                                      AutomationProperties.AutomationId="GoToFileBox"
                                      Text="{Binding Folder.GoToFile.Query, UpdateSourceTrigger=PropertyChanged}"
                                      Visibility="{Binding Folder.HasFolder, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -1535,7 +1544,7 @@
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
-                                    <TextBlock Text="No matching files" Margin="14,8" HorizontalAlignment="Left"
+                                    <TextBlock Text="Файлы не найдены" Margin="14,8" HorizontalAlignment="Left"
                                                Foreground="{DynamicResource MutedTextBrush}" FontSize="12">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
@@ -1559,9 +1568,9 @@
                                             </Style.Triggers>
                                         </Style>
                                     </StackPanel.Style>
-                                    <TextBlock Text="No folder open" HorizontalAlignment="Center" Margin="0,0,0,8"
+                                    <TextBlock Text="Папка не открыта" HorizontalAlignment="Center" Margin="0,0,0,8"
                                                Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                                    <Button Content="Open folder" Style="{StaticResource CommandButton}"
+                                    <Button Content="Открыть папку" Style="{StaticResource CommandButton}"
                                             HorizontalAlignment="Center" Command="{Binding Folder.OpenFolderCommand}" />
                                 </StackPanel>
                             </Grid>
@@ -1582,7 +1591,7 @@
                             <controls:OutlinePanel Editor="{Binding ElementName=Editor}"
                                                    AutomationProperties.AutomationId="OutlineList"
                                                    Visibility="{Binding HasOpenSessions, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                            <TextBlock Text="No document open" VerticalAlignment="Center" HorizontalAlignment="Center"
+                            <TextBlock Text="Документ не открыт" VerticalAlignment="Center" HorizontalAlignment="Center"
                                        Margin="14" TextAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
                                        Visibility="{Binding IsWorkspaceEmpty, Converter={StaticResource BooleanToVisibilityConverter}}" />
                         </Grid>
@@ -1650,7 +1659,7 @@
                         </Style>
                     </Border.Style>
                     <DockPanel>
-                        <controls:PanelHeader DockPanel.Dock="Top" Title="EDITOR"
+                        <controls:PanelHeader DockPanel.Dock="Top" Title="ДОКУМЕНТ"
                                               IsPinned="{Binding IsEditorPanePinned}"
                                               PinCommand="{Binding TogglePinCommand}"
                                               CloseCommand="{Binding ClosePanelCommand}"
@@ -1750,7 +1759,7 @@
                         </Style>
                     </Border.Style>
                     <DockPanel>
-                        <controls:PanelHeader DockPanel.Dock="Top" Title="SOURCE"
+                        <controls:PanelHeader DockPanel.Dock="Top" Title="ИСХОДНЫЙ ТЕКСТ"
                                               IsPinned="{Binding IsSourcePanelPinned}"
                                               PinCommand="{Binding TogglePinCommand}"
                                               CloseCommand="{Binding ClosePanelCommand}"
@@ -1821,7 +1830,7 @@
                         </Style>
                     </Border.Style>
                     <DockPanel>
-                        <controls:PanelHeader DockPanel.Dock="Top" Title="DIAGRAM PREVIEW"
+                        <controls:PanelHeader DockPanel.Dock="Top" Title="ПРЕДПРОСМОТР"
                                               IsPinned="{Binding IsPreviewPanelPinned}"
                                               PinCommand="{Binding TogglePinCommand}"
                                               CloseCommand="{Binding ClosePanelCommand}"
@@ -1847,9 +1856,9 @@
             <Border Background="{DynamicResource EditorBackgroundBrush}"
                     Visibility="{Binding IsWorkspaceEmpty, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="No document open" FontSize="16" HorizontalAlignment="Center"
+                    <TextBlock Text="Документ не открыт" FontSize="16" HorizontalAlignment="Center"
                                Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" />
-                    <TextBlock Text="Press + to start a new document, or Open a file"
+                    <TextBlock Text="Нажмите +, чтобы создать документ, или откройте файл"
                                FontSize="12" HorizontalAlignment="Center"
                                Foreground="{DynamicResource MutedTextBrush}" />
                 </StackPanel>
@@ -1870,7 +1879,7 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <TextBox x:Name="FindQueryBox" Width="220" Style="{StaticResource FindBarTextBox}"
-                                 controls:Watermark.Text="Find"
+                                 controls:Watermark.Text="Найти"
                                  controls:FocusOnVisible.Enabled="True"
                                  Text="{Binding FindQuery, ElementName=Editor, UpdateSourceTrigger=PropertyChanged}">
                             <TextBox.InputBindings>
@@ -1894,24 +1903,24 @@
                                 Command="controls:MarkdownEditingCommands.FindPrevious"
                                 CommandTarget="{Binding ElementName=Editor}">
                             <Button.ToolTip>
-                                <controls:CommandTip Heading="Previous match"
-                                                     Detail="Select the previous match." Gesture="Shift+Enter" />
+                                <controls:CommandTip Heading="Предыдущее совпадение"
+                                                     Detail="Выделить предыдущее совпадение." Gesture="Shift+Enter" />
                             </Button.ToolTip>
                         </Button>
                         <Button Style="{StaticResource IconButton}" Content="&#x2193;" FontSize="13"
                                 Command="controls:MarkdownEditingCommands.FindNext"
                                 CommandTarget="{Binding ElementName=Editor}">
                             <Button.ToolTip>
-                                <controls:CommandTip Heading="Next match"
-                                                     Detail="Select the next match." Gesture="Enter" />
+                                <controls:CommandTip Heading="Следующее совпадение"
+                                                     Detail="Выделить следующее совпадение." Gesture="Enter" />
                             </Button.ToolTip>
                         </Button>
                         <Button Style="{StaticResource IconButton}" Content="&#x2715;" FontSize="12"
                                 Command="controls:MarkdownEditingCommands.HideFind"
                                 CommandTarget="{Binding ElementName=Editor}">
                             <Button.ToolTip>
-                                <controls:CommandTip Heading="Close"
-                                                     Detail="Close the find bar." Gesture="Esc" />
+                                <controls:CommandTip Heading="Закрыть"
+                                                     Detail="Закрыть панель поиска." Gesture="Esc" />
                             </Button.ToolTip>
                         </Button>
                     </StackPanel>
@@ -1922,7 +1931,7 @@
                         <Rectangle Style="{StaticResource PanelSeparator}" />
                         <StackPanel Orientation="Horizontal">
                             <TextBox x:Name="ReplacementBox" Width="220" Style="{StaticResource FindBarTextBox}"
-                                     controls:Watermark.Text="Replace"
+                                     controls:Watermark.Text="Заменить"
                                      Text="{Binding Replacement, ElementName=Editor, UpdateSourceTrigger=PropertyChanged}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="controls:MarkdownEditingCommands.Replace"
@@ -1932,20 +1941,20 @@
                                 </TextBox.InputBindings>
                             </TextBox>
 
-                            <Button Style="{StaticResource FindBarButton}" Content="Replace" Margin="8,0,0,0"
+                            <Button Style="{StaticResource FindBarButton}" Content="Заменить" Margin="8,0,0,0"
                                     Command="controls:MarkdownEditingCommands.Replace"
                                     CommandTarget="{Binding ElementName=Editor}">
                                 <Button.ToolTip>
-                                    <controls:CommandTip Heading="Replace"
-                                                         Detail="Replace the current match and move to the next." Gesture="Enter" />
+                                    <controls:CommandTip Heading="Заменить"
+                                                         Detail="Заменить текущее совпадение и перейти к следующему." Gesture="Enter" />
                                 </Button.ToolTip>
                             </Button>
-                            <Button Style="{StaticResource FindBarButton}" Content="Replace all"
+                            <Button Style="{StaticResource FindBarButton}" Content="Заменить все"
                                     Command="controls:MarkdownEditingCommands.ReplaceAll"
                                     CommandTarget="{Binding ElementName=Editor}">
                                 <Button.ToolTip>
-                                    <controls:CommandTip Heading="Replace all"
-                                                         Detail="Replace every match, including any inside collapsed sections." />
+                                    <controls:CommandTip Heading="Заменить все"
+                                                         Detail="Заменить все совпадения, включая находящиеся в свёрнутых разделах." />
                                 </Button.ToolTip>
                             </Button>
                         </StackPanel>
@@ -1964,7 +1973,7 @@
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Margin="14,12,14,6" FontSize="11" FontWeight="SemiBold"
                                Foreground="{DynamicResource MutedTextBrush}"
-                               Text="DIFFERENCE &#x2014; YOUR UNSAVED EDITS (&#x2212;) VS THE FILE ON DISK (+)" />
+                               Text="РАЗЛИЧИЯ &#x2014; ВАШИ НЕСОХРАНЁННЫЕ ИЗМЕНЕНИЯ (&#x2212;) И ФАЙЛ НА ДИСКЕ (+)" />
                     <!-- The ScrollViewer lives inside the template so the VirtualizingStackPanel gets a
                          real viewport; an outer ScrollViewer would give it infinite height and defeat
                          virtualisation on a long document. -->
@@ -2034,7 +2043,7 @@
         <Border Grid.Row="4" Background="{DynamicResource SurfaceBrush}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="14,4">
             <DockPanel Visibility="{Binding HasOpenSessions, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <TextBlock DockPanel.Dock="Right" Style="{StaticResource StatusText}" Text="Unsaved changes"
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource StatusText}" Text="Несохранённые изменения"
                            Margin="12,0,0,0"
                            Visibility="{Binding ActiveSession.HasUnsavedEdits, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
@@ -2043,19 +2052,19 @@
                     <TextBlock Style="{StaticResource StatusText}" Margin="16,0,0,0"
                                Text="{Binding Status.CurrentSection, ElementName=Editor}" />
                     <TextBlock Style="{StaticResource StatusText}" Margin="16,0,0,0"
-                               Text="{Binding Status.CaretLine, ElementName=Editor, StringFormat='Ln {0}'}" />
+                               Text="{Binding Status.CaretLine, ElementName=Editor, StringFormat='Строка {0}'}" />
                     <TextBlock Style="{StaticResource StatusText}" Margin="6,0,0,0"
-                               Text="{Binding Status.CaretColumn, ElementName=Editor, StringFormat='Col {0}'}" />
+                               Text="{Binding Status.CaretColumn, ElementName=Editor, StringFormat='Столбец {0}'}" />
                     <TextBlock Style="{StaticResource StatusText}" Margin="16,0,0,0"
                                Text="{Binding Status.ReadingTimeText, ElementName=Editor}" />
                     <TextBlock Style="{StaticResource StatusText}" Margin="16,0,0,0"
-                               Text="{Binding Status.WordCount, ElementName=Editor, StringFormat='{}{0} words'}" />
+                               Text="{Binding Status.WordCount, ElementName=Editor, StringFormat='Слов: {0}'}" />
                     <TextBlock Style="{StaticResource StatusText}" Margin="6,0,0,0"
-                               Text="{Binding Status.CharacterCount, ElementName=Editor, StringFormat='{}{0} chars'}" />
+                               Text="{Binding Status.CharacterCount, ElementName=Editor, StringFormat='Знаков: {0}'}" />
                 </StackPanel>
 
                 <TextBlock Style="{StaticResource StatusText}"
-                           Text="{Binding ActiveSession.FilePath, TargetNullValue='Unsaved document'}" />
+                           Text="{Binding ActiveSession.FilePath, TargetNullValue='Несохранённый документ'}" />
             </DockPanel>
         </Border>
     </Grid>

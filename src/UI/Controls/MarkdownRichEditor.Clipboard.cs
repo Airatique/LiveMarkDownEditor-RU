@@ -172,7 +172,7 @@ public sealed partial class MarkdownRichEditor
                 encoder.Save(stream);
             }
 
-            LinkFormatting.InsertImageSource(this, fileName, "pasted image", BaseDirectory);
+            LinkFormatting.InsertImageSource(this, fileName, "Вставленное изображение", BaseDirectory);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

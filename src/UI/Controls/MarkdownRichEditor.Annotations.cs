@@ -15,18 +15,21 @@ public sealed partial class MarkdownRichEditor
     // The User Dictionary of accepted words, shared across sessions and persisted to per-user storage.
     private static readonly Lazy<IUserDictionary> SharedUserDictionary = new(CreateUserDictionary);
 
-    // Created lazily the first time the dictionary is needed, and shared across sessions. The
-    // operating system's speller, made aware of the User Dictionary so an accepted word is not a
-    // Misspelling (INV-040).
-    private static readonly Lazy<ISpellDictionary> SharedDictionary = new(() =>
-        new UserAwareSpellDictionary(new WindowsSpellDictionary(), SharedUserDictionary.Value));
+    // The Windows spelling service is a COM object owned by its UI apartment. Tabs on the
+    // same dispatcher share it, while a new UI thread creates its own checker and cache.
+    [ThreadStatic]
+    private static ISpellDictionary? _threadDictionary;
+
+    private static ISpellDictionary DictionaryForCurrentThread => _threadDictionary ??= new UserAwareSpellDictionary(
+        new RussianEnglishDictionary(new WindowsSpellDictionary("ru-RU"), new WindowsSpellDictionary("en-US")),
+        SharedUserDictionary.Value);
 
     private CodeShadingAdorner? _codeShadingAdorner;
     private SpellCheckAdorner? _spellCheckAdorner;
 
     private static IUserDictionary CreateUserDictionary() => new FileUserDictionary(System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "LiveMarkDownEditor",
+        "LiveMarkDownEditor-RU",
         "user-dictionary.txt"));
 
     // Refills the right-click menu on demand: when the pointer is over a Misspelling, its Spelling
@@ -42,7 +45,7 @@ public sealed partial class MarkdownRichEditor
         EditorContextMenu.Fill(
             ContextMenu,
             misspelling?.Text,
-            SharedDictionary.Value,
+            DictionaryForCurrentThread,
             commandTarget: this,
             onCorrect: replacement => CorrectMisspelling(misspelling, replacement),
             onAddToDictionary: AddToDictionary);
@@ -119,7 +122,7 @@ public sealed partial class MarkdownRichEditor
             return;
         }
 
-        _spellCheckAdorner = new SpellCheckAdorner(this, SharedDictionary.Value);
+        _spellCheckAdorner = new SpellCheckAdorner(this, DictionaryForCurrentThread);
         layer.Add(_spellCheckAdorner);
     }
 }

@@ -19,7 +19,7 @@ public sealed class FileDocumentStore : IDocumentStore
 
         if (!File.Exists(path))
         {
-            throw new FileNotFoundException("The Watched File does not exist.", path);
+            throw new FileNotFoundException("Файл документа не найден.", path);
         }
 
         var text = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);

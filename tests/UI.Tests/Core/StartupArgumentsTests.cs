@@ -12,6 +12,13 @@ namespace UI.Tests.Core;
 public sealed class StartupArgumentsTests
 {
     [Fact]
+    public void DocumentPath_RelativeDocument_ResolvesInTheLaunchingDirectory()
+    {
+        const string relative = @"Отчёты\Ёжик.md";
+        StartupArguments.DocumentPath([relative]).ShouldBe(System.IO.Path.GetFullPath(relative));
+    }
+
+    [Fact]
     public void DocumentPath_WithNoArguments_ReturnsNull_INV020()
     {
         StartupArguments.DocumentPath([]).ShouldBeNull();

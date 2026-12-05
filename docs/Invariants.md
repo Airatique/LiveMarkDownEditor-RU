@@ -64,7 +64,8 @@ and tested.
   produces identical source text. Capture converges — repeated Round-Trips never keep mutating the
   document (no whitespace drift, no escaping churn).
 - **Enforced by:** Capture emitting normalised, canonical Markdown (`FlowDocumentToMarkdownCapturer`).
-- **Tested by:** `WysiwygRoundTripTests.RoundTrip_IsIdempotent_INV005`.
+- **Tested by:** `WysiwygRoundTripTests.RoundTrip_IsIdempotent_INV005` and
+  `FlowDocumentRoundTripTests.TableCell_WithLiteralPipe_RemainsOneCellAfterTwoSaves` for text and code inside GFM tables.
 
 ### INV-006 — A Conflict never silently discards either side
 - **Statement:** When an External Change to the Watched File **that changes content** (INV-026) is
@@ -112,7 +113,8 @@ and tested.
   Discard, or Cancel. Cancel aborts the close and keeps the Tab; Save persists before closing;
   Discard closes without saving. Unsaved edits are never dropped without an explicit choice. (This
   is the close-time counterpart of INV-006.)
-- **Enforced by:** `WorkspaceViewModel.CloseSession` via the `IUnsavedEditsPrompt` port.
+- **Enforced by:** `WorkspaceViewModel.CloseSessionAsync` and `ConfirmWindowCloseAsync` via
+  `IUnsavedEditsPrompt`. Closing the window checks all open sessions. Cancelling leaves the tabs open.
 - **Tested by:** `WorkspaceViewModelTests.Close_WithUnsavedEdits_Save_Persists_INV010`,
   `WorkspaceViewModelTests.Close_WithUnsavedEdits_Discard_Closes_INV010`,
   `WorkspaceViewModelTests.Close_WithUnsavedEdits_Cancel_KeepsTab_INV010`.
@@ -334,7 +336,8 @@ and tested.
   editor window appears (Single Instance). The holder is reachable the moment it starts listening —
   a launch that forwards while the holder is still starting up is heard, not dropped. Either way the
   Folder Panel opens on the folder the Startup Document lives in (INV-089); a launch that opens one
-  does not reopen the previous run's Tabs (INV-090).
+  does not reopen the previous run's Tabs (INV-090). A relative path is resolved from the launching
+  process's working directory before the app switches to its content directory or forwards the path.
 - **Enforced by:** `StartupArguments` (parsing the Startup Document from the command line),
   `WorkspaceViewModel.OpenPathAsync` (the same dedupe-and-load path the file picker uses), and the
   `SingleInstanceGuard` (a named mutex plus named pipe that forwards the path to the first instance) —
@@ -1202,17 +1205,19 @@ and tested.
   `RemoveNode_AlsoRemovesItsIncidentEdges_INV052`, and
   `Create_WithAShapeTheKindDoesNotAllow_Throws_INV052`.
 
-### INV-053 — The Diagram Builder is view-only until Insert, which writes canonical Mermaid
+### INV-053 — The Diagram Builder preserves the original Mermaid until a graph change is committed
 - **Statement:** The Diagram Builder authors a Diagram Graph over the Mermaid Diagram at the caret,
   and touches the Markdown Document only when the user commits. Four rules bound it, the discipline of
   Insert Link (INV-030) and a Formatting Action (INV-018) applied to a whole diagram:
   - **Opening reads, it does not write.** Opening the builder parses the Mermaid Diagram at the caret
-    into a Diagram Graph of whichever Diagram Kind its header names (or starts an empty Flowchart when
-    the caret is not within a diagram any kind claims — INV-070). Reading the diagram is not an edit.
+    into a Diagram Graph of whichever Diagram Kind its header names. A new diagram starts as an empty
+    Flowchart (INV-070). An existing, unsupported Mermaid diagram opens as a read-only preview.
   - **Editing in the builder changes no document.** Adding, moving, renaming, reshaping, connecting,
     deleting, and changing the Diagram Kind on the canvas change only the builder's Diagram Graph and
     its view state — never the Markdown Document — until the user Inserts.
-  - **Insert writes canonical Mermaid.** Insert writes the Diagram Graph's Mermaid source as a
+  - **Insert preserves an unchanged source.** Confirming an unchanged graph keeps its original source,
+    including comments and styles. Rewriting changed, hand-authored Mermaid requires explicit consent.
+    After a graph change, Insert writes the Diagram Graph's Mermaid source as a
     `mermaid` Code Block — **replacing** the Mermaid Diagram the builder was opened on, or **inserting**
     a new Code Block at the caret when it was not opened on one — and the edit Captures canonical
     Markdown, so Round-Tripping the result preserves its semantics (INV-004) and converges (INV-005), as

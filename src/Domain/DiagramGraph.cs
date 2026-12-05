@@ -244,7 +244,11 @@ public sealed class DiagramGraph
     /// <param name="graph">The parsed Diagram Graph, or an empty Flowchart when parsing fails.</param>
     /// <returns><see langword="true"/> when a Diagram Kind claimed the source; otherwise <see langword="false"/>.</returns>
     public static bool TryParse(string? source, out DiagramGraph graph) =>
-        DiagramMermaidFormat.TryParse(source, out graph);
+        TryParse(source, out graph, out _);
+
+    /// <summary>Reads the Diagram Graph and its editable source locations when the source is a Flowchart.</summary>
+    public static bool TryParse(string? source, out DiagramGraph graph, out FlowchartSource? flowchart) =>
+        DiagramMermaidFormat.TryParse(source, out graph, out flowchart);
 
     // Mints the next free `n#` identifier not already used by a node in this graph.
     private NodeId MintId()

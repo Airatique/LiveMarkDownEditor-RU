@@ -14,7 +14,7 @@
     </Window.InputBindings>
 
     <!-- The Diagram Builder: a drag-and-drop canvas of Diagram Nodes and Edges beside a live Diagram
-         Preview. Insert writes the diagram back as canonical Mermaid; Cancel makes no edit (INV-053). -->
+         Preview. Insert applies the edit to the Mermaid source; Cancel makes no edit (INV-053). -->
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -118,6 +118,9 @@
                       Visibility="{Binding NeedsConversionConsent, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <TextBlock TextWrapping="Wrap" Text="Разрешаю при изменении схемы заново записать Mermaid по видимым блокам и связям. Комментарии, стили и другие ручные настройки могут быть потеряны." />
             </CheckBox>
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"
+                       Visibility="{Binding HasSourceConflict, Converter={StaticResource BooleanToVisibilityConverter}}"
+                       Text="Эта правка затрагивает конструкцию Mermaid, которую конструктор не умеет переписать. Закройте окно кнопкой «Отмена» и внесите правку на панели «Исходный текст»." />
         </StackPanel>
         <DockPanel Grid.Row="3" Margin="0,10,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">

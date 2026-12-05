@@ -32,16 +32,15 @@ public sealed class DiagramBuilderViewModelTests
     }
 
     [Fact]
-    public void Insert_ChangingImportedFlowchart_RequiresExplicitConversion()
+    public void Insert_AddingNodeToImportedFlowchart_PreservesCommentWithoutConversion()
     {
         var builder = new DiagramBuilderViewModel("flowchart LR\n    A --> B\n    %% Авторская пометка");
         builder.AddNodeCommand.Execute(null);
-        builder.InsertCommand.CanExecute(null).ShouldBeFalse();
-        builder.AllowConversion = true;
         builder.InsertCommand.CanExecute(null).ShouldBeTrue();
         builder.InsertCommand.Execute(null);
         builder.Result.ShouldBe(builder.MermaidSource);
         builder.Result!.ShouldContain("Блок");
+        builder.Result!.ShouldContain("%% Авторская пометка");
     }
 
     [Fact]

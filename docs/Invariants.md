@@ -1166,7 +1166,7 @@ and tested.
     graph is a fixed point, Terminals included.
 - **Enforced by:** The pure `DiagramGraph.ToMermaidSource` and the pure static `DiagramGraph.Parse` /
   `TryParse` (Domain — no I/O, no state), which delegate to `DiagramMermaidFormat` — one strategy per
-  Diagram Kind (`FlowchartMermaidFormat`, `StateDiagramMermaidFormat`, `ClassDiagramMermaidFormat`,
+  Diagram Kind (`FlowchartSource` reads flowcharts and `FlowchartMermaidFormat` emits them, alongside `StateDiagramMermaidFormat`, `ClassDiagramMermaidFormat`,
   `EntityRelationshipMermaidFormat`), discriminated by their Mermaid header, sharing `MermaidText`'s
   quoting and entity codes and `MermaidDirection`'s Flow Direction spelling. They are inverse over the
   forms emit produces, and best-effort over hand-authored source.
@@ -1216,7 +1216,8 @@ and tested.
     deleting, and changing the Diagram Kind on the canvas change only the builder's Diagram Graph and
     its view state — never the Markdown Document — until the user Inserts.
   - **Insert preserves an unchanged source.** Confirming an unchanged graph keeps its original source,
-    including comments and styles. Rewriting changed, hand-authored Mermaid requires explicit consent.
+    including comments and styles. Edits to an existing Flowchart use its original source (INV-101).
+    Conversion to another Diagram Kind and rewriting hand-authored non-flowcharts require explicit consent when formatting could be lost.
     After a graph change, Insert writes the Diagram Graph's Mermaid source as a
     `mermaid` Code Block — **replacing** the Mermaid Diagram the builder was opened on, or **inserting**
     a new Code Block at the caret when it was not opened on one — and the edit Captures canonical
@@ -2826,6 +2827,11 @@ and tested.
 ### INV-100 — Opening text preserves the document encoding
 - A Unicode preamble takes priority. Unmarked text is checked as strict UTF-8. On failure, the editor offers Windows-1251 and CP866 previews of the same bytes. Cancelling leaves the file and workspace intact. Ordinary Save preserves the chosen encoding and refuses unrepresentable characters. Save As writes UTF-8 without a preamble. A watcher reuses the chosen legacy encoding for subsequent legacy content.
 - **Tested by:** `DocumentEncodingTests` and `EditorSessionEncodingTests`.
+
+### INV-101 — Editing a Flowchart preserves its hand-authored source
+- Editable Diagram Nodes retain their IDs and subgraph membership. A label, Node Shape, Edge Kind, Edge Label or Flow Direction change updates its source occurrence. Comments, group boundaries, group directions, style declarations and unrelated text survive. New nodes and edges are appended at root. Deleting a node or edge removes its references and keeps indexed link styles attached to the same surviving edges.
+- A change that cannot be represented safely leaves the original source available and cannot be inserted as a silently regenerated Flowchart. An unchanged graph and Cancel retain the INV-053 behaviour.
+- **Tested by:** `FlowchartSourceTests`, `FlowchartStyleDirectivesTests` and `DiagramBuilderSourceTests`.
 
 <!--
 Add new invariants above using the next INV-### number. Never reuse a retired number.

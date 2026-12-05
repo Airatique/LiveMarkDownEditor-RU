@@ -27,17 +27,18 @@ internal static class DiagramMermaidFormat
     /// </summary>
     /// <param name="source">The Mermaid source to read, or null.</param>
     /// <param name="graph">The parsed Diagram Graph, or an empty Flowchart when no kind claims the source.</param>
+    /// <param name="flowchart">Original source locations when the diagram is a Flowchart, otherwise null.</param>
     /// <returns><see langword="true"/> when a Diagram Kind claimed the source.</returns>
-    public static bool TryParse(string? source, out DiagramGraph graph)
+    public static bool TryParse(string? source, out DiagramGraph graph, out FlowchartSource? flowchart)
     {
+        flowchart = FlowchartSource.Read(source);
+        if (flowchart is not null)
+        {
+            graph = flowchart.Graph;
+            return true;
+        }
         if (!string.IsNullOrWhiteSpace(source))
         {
-            if (FlowchartMermaidFormat.TryParse(source, out var flowchart))
-            {
-                graph = flowchart;
-                return true;
-            }
-
             if (StateDiagramMermaidFormat.TryParse(source, out var state))
             {
                 graph = state;

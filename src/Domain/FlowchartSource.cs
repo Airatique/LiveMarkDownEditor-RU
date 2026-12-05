@@ -24,12 +24,11 @@ public sealed partial class FlowchartSource
     {
         _original = source;
         _header = lines[0];
-        var groups = new HashSet<string>(StringComparer.Ordinal);
+        var groups = FlowchartGroupMap.Read(lines).Groups.Where(g => g.MermaidId is not null)
+            .Select(g => g.MermaidId!).ToHashSet(StringComparer.Ordinal);
         foreach (var statement in lines.Skip(1))
         {
             foreach (Match id in Identifiers().Matches(statement.Text)) _reserved.Add(id.Value);
-            var group = GroupHeader().Match(statement.Text);
-            if (group.Success) groups.Add(group.Groups["id"].Value);
         }
 
         var edges = new List<DiagramEdge>();
@@ -111,9 +110,6 @@ public sealed partial class FlowchartSource
 
     [GeneratedRegex(@"^(?:graph|flowchart)\b(?:[ \t]+(?<dir>TD|TB|LR|RL|BT))?$", RegexOptions.IgnoreCase)]
     private static partial Regex Header();
-
-    [GeneratedRegex("""^subgraph\s+(?<id>[\p{L}\p{N}_.-]+)(?:\s*\[.*|$)""")]
-    private static partial Regex GroupHeader();
 
     [GeneratedRegex(@"^subgraph(?:\s|$)")]
     private static partial Regex GroupStart();

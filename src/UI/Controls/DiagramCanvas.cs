@@ -121,6 +121,16 @@ public sealed class DiagramCanvas : Control
         var position = e.GetPosition(this);
         if (_dragNode is not null)
         {
+            if (Builder.CanEditGroups && Window.GetWindow(this) is { } window &&
+                DiagramGroupTree.FindAncestor<DiagramGroupTree>(window.InputHitTest(e.GetPosition(window)) as DependencyObject) is { } tree)
+            {
+                var node = _dragNode;
+                _dragNode = null;
+                Builder.MoveNode(node, _dragNodeStartX, _dragNodeStartY);
+                ReleaseMouseCapture();
+                tree.DragNode(node);
+                return;
+            }
             Builder.MoveNode(
                 _dragNode,
                 Math.Max(0, _dragNodeStartX + (position.X - _dragMouseStart.X)),

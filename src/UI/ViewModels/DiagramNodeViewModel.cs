@@ -41,6 +41,8 @@ public sealed class DiagramNodeViewModel : ObservableObject
 
     /// <summary>The node's stable Node Id — fixed for the life of the node.</summary>
     public NodeId Id { get; }
+    /// <summary>Stable automation ID for the node in the builder's group tree.</summary>
+    public string TreeAutomationId => "Node_" + Id.Value;
 
     /// <summary>The Node Label shown in the box.</summary>
     public string Label

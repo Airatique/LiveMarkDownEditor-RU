@@ -23,6 +23,7 @@ public sealed partial class DiagramBuilderViewModel
                 Raise(nameof(HasSelectedNode));
                 Raise(nameof(SelectedNodeShape));
                 _deleteSelectedCommand.RaiseCanExecuteChanged();
+                MoveSelectedToGroupCommand.RaiseCanExecuteChanged();
             }
         }
     }

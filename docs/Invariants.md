@@ -2829,9 +2829,14 @@ and tested.
 - **Tested by:** `DocumentEncodingTests` and `EditorSessionEncodingTests`.
 
 ### INV-101 — Editing a Flowchart preserves its hand-authored source
-- Editable Diagram Nodes retain their IDs and subgraph membership. A label, Node Shape, Edge Kind, Edge Label or Flow Direction change updates its source occurrence. Comments, group boundaries, group directions, style declarations and unrelated text survive. New nodes and edges are appended at root. Deleting a node or edge removes its references and keeps indexed link styles attached to the same surviving edges.
+- Editable Diagram Nodes retain their IDs and membership unless the user moves them. A label, Node Shape, Edge Kind, Edge Label or Flow Direction change updates its source occurrence. Comments, group boundaries, group directions, style declarations and unrelated text survive. New nodes use the selected Flowchart Group (INV-102). New edges are appended at root. Deleting a node or edge removes its references and keeps indexed link styles attached to the same surviving edges.
 - A change that cannot be represented safely leaves the original source available and cannot be inserted as a silently regenerated Flowchart. An unchanged graph and Cancel retain the INV-053 behaviour.
 - **Tested by:** `FlowchartSourceTests`, `FlowchartStyleDirectivesTests` and `DiagramBuilderSourceTests`.
+
+### INV-102 — The Diagram Builder edits Flowchart Group membership
+- A Flowchart Group is a nested Mermaid subgraph. Group identity and parentage are independent of displayed titles. The root is a valid destination. A new node belongs to the selected group. A drop into another group changes the node's membership once, without changing its ID, shape, classes, connections, edge styles or the memberships of its neighbours.
+- Preview and Insert use the same source. Moving within a group or cancelling the builder does not rewrite a document. Ambiguous changes preserve the last valid graph. Reopening the document restores the same memberships as Mermaid.
+- **Tested by:** `FlowchartGroupMapTests`, `FlowchartMembershipTests` and `DiagramBuilderGroupTests`.
 
 <!--
 Add new invariants above using the next INV-### number. Never reuse a retired number.

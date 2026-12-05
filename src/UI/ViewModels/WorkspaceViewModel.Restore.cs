@@ -42,7 +42,11 @@ public sealed partial class WorkspaceViewModel
 
         try
         {
-            await OpenStartupDocumentAsync(path).ConfigureAwait(true);
+            if (!await OpenStartupDocumentAsync(path).ConfigureAwait(true))
+            {
+                await ReopenTabsAsync(state, skipPath: path).ConfigureAwait(true);
+                return;
+            }
         }
         catch (IOException)
         {
@@ -76,7 +80,7 @@ public sealed partial class WorkspaceViewModel
     }
 
     // Reopens the persisted Tabs by path, skipping any that have gone, and puts the Pinned Row back.
-    private async Task ReopenTabsAsync(WorkspaceState state)
+    private async Task ReopenTabsAsync(WorkspaceState state, string? skipPath = null)
     {
         // The empty Tab the constructor seeds is a placeholder; replace it if we restore real Tabs.
         var placeholder = PlaceholderTab();
@@ -86,6 +90,7 @@ public sealed partial class WorkspaceViewModel
         {
             foreach (var path in state.OpenDocuments)
             {
+                if (string.Equals(path, skipPath, StringComparison.OrdinalIgnoreCase)) continue;
                 try
                 {
                     await OpenPathAsync(path).ConfigureAwait(true);

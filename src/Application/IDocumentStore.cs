@@ -1,4 +1,5 @@
 using Domain;
+using System.Text;
 
 namespace Application;
 
@@ -9,6 +10,17 @@ namespace Application;
 /// </summary>
 public interface IDocumentStore
 {
+    /// <summary>Reads one byte snapshot, honoring a BOM or returning the available legacy previews.</summary>
+    /// <param name="path">Watched File path.</param>
+    /// <param name="knownLegacy">Previous choice for subsequent external changes to an unmarked file.</param>
+    /// <param name="showPreview">Requests the two previews even if the unmarked bytes are valid UTF-8.</param>
+    /// <param name="cancellationToken">Token to cancel the read.</param>
+    Task<DocumentFileRead> ReadAsync(string path, LegacyEncoding? knownLegacy = null, bool showPreview = false,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Atomically saves a complete Markdown Document using its original or newly selected encoding.</summary>
+    Task SaveEncodedAsync(string path, MarkdownDocument document, Encoding encoding, CancellationToken cancellationToken = default);
+
     /// <summary>Loads the Markdown Document stored at the given Watched File path.</summary>
     /// <param name="path">The absolute path of the Watched File.</param>
     /// <param name="cancellationToken">Token to cancel the load.</param>

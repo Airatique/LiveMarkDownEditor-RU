@@ -100,6 +100,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         NewCommand = new AsyncRelayCommand(NewDocumentAsync);
         SaveAsCommand = new AsyncRelayCommand(SaveAsActiveAsync, () => ActiveSession is not null);
         OpenCommand = new AsyncRelayCommand(OpenAsync);
+        DismissNoticeCommand = new RelayCommand(() => Notice = null);
+        ReopenWithEncodingCommand = new AsyncRelayCommand(ReopenWithEncodingAsync,
+            () => ActiveSession?.CanPreviewEncoding == true);
         OpenUserGuideCommand = new AsyncRelayCommand(() =>
             OpenPathAsync(Path.Combine(AppContext.BaseDirectory, "Руководство.md")));
         SaveCommand = new AsyncRelayCommand(SaveActiveAsync, CanSaveActive);
@@ -284,7 +287,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     /// activated instead of opening a duplicate (INV-009).
     /// </summary>
     /// <param name="path">The absolute path of the Markdown file to open.</param>
-    public async Task OpenPathAsync(string path)
+    public async Task<bool> OpenPathAsync(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
@@ -298,7 +301,19 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         else
         {
             var opened = _createSession();
-            await opened.LoadAsync(path).ConfigureAwait(true);
+            try
+            {
+                if (!await opened.LoadAsync(path).ConfigureAwait(true))
+                {
+                    opened.Dispose();
+                    return false;
+                }
+            }
+            catch
+            {
+                opened.Dispose();
+                throw;
+            }
             AddTab(opened);
             ActiveSession = opened;
         }
@@ -310,6 +325,27 @@ public sealed partial class WorkspaceViewModel : ObservableObject
             RememberRecent(path);
             await PersistStateAsync().ConfigureAwait(true);
         }
+        return true;
+    }
+
+    /// <summary>Offers alternative single-byte encodings for the active unmarked file.</summary>
+    public ICommand ReopenWithEncodingCommand { get; }
+
+    private string? _notice;
+
+    /// <summary>The latest actionable message displayed beneath the status bar.</summary>
+    public string? Notice { get => _notice; private set => Set(ref _notice, value); }
+
+    /// <summary>Dismisses the message without changing the open document.</summary>
+    public ICommand DismissNoticeCommand { get; }
+
+    internal void ShowNotice(string message) => Notice = message;
+
+    private async Task ReopenWithEncodingAsync()
+    {
+        var session = ActiveSession;
+        if (session?.FilePath is { } path && session.CanPreviewEncoding && await ConfirmSessionCloseAsync(session))
+            await session.LoadAsync(path, showPreview: true);
     }
 
     /// <summary>

@@ -153,6 +153,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Single command bar: file actions, formatting, and the theme toggle. The Insert and View
@@ -1695,6 +1696,7 @@
                         <controls:MarkdownRichEditor x:Name="Editor" Grid.Column="1"
                                                      controls:FocusOnRequest.Request="{Binding EditorFocusRequest}"
                                                      Markdown="{Binding ActiveSession.Markdown, UpdateSourceTrigger=PropertyChanged}"
+                                                     IsSourceEditing="{Binding IsKeyboardFocusWithin, ElementName=SourcePanel}"
                                                      ChangedRegions="{Binding ActiveSession.ChangeHighlight}"
                                                      BaseDirectory="{Binding ActiveSession.BaseDirectory}"
                                                      LinkPrompt="{Binding LinkPrompt}"
@@ -1773,12 +1775,11 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <controls:SourceGutter Grid.Column="0" Source="{Binding ElementName=SourcePanel}" />
-                            <!-- Delay debounces the source→Visual-Document projection: keystrokes coalesce
-                                 so a full re-Project runs once typing pauses, not on every key. The TextBox
-                                 (the binding target) stays instantly responsive. -->
+                            <!-- Save and close need the latest source immediately. The rich editor
+                                 coalesces visual projections while the Source Panel has focus. -->
                             <TextBox Grid.Column="1" x:Name="SourcePanel"
                                      AutomationProperties.AutomationId="SourcePanel"
-                                     Text="{Binding ActiveSession.Markdown, UpdateSourceTrigger=PropertyChanged, Delay=120}"
+                                     Text="{Binding ActiveSession.Markdown, UpdateSourceTrigger=PropertyChanged}"
                                      controls:ScrollSync.SyncPartner="{Binding ElementName=Editor}"
                                      controls:SmoothScroll.IsEnabled="True"
                                      AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
@@ -2049,6 +2050,10 @@
 
                 <!-- Document statistics and caret position, from the editor's live status (INV-039). -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Command="{Binding ReopenWithEncodingCommand}" Content="{Binding ActiveSession.EncodingName}"
+                            AutomationProperties.Name="Кодировка документа" Padding="5,0" BorderThickness="0"
+                            Foreground="{DynamicResource MutedTextBrush}" Background="Transparent"
+                            ToolTip="Кодировка файла. Для файла без BOM нажмите, чтобы сравнить Windows-1251 и CP866." />
                     <TextBlock Style="{StaticResource StatusText}" Margin="16,0,0,0"
                                Text="{Binding Status.CurrentSection, ElementName=Editor}" />
                     <TextBlock Style="{StaticResource StatusText}" Margin="16,0,0,0"
@@ -2065,6 +2070,24 @@
 
                 <TextBlock Style="{StaticResource StatusText}"
                            Text="{Binding ActiveSession.FilePath, TargetNullValue='Несохранённый документ'}" />
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="5" Background="{DynamicResource ConflictBackgroundBrush}" Padding="12,7">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Notice}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Закрыть" AutomationProperties.Name="Закрыть сообщение"
+                        Command="{Binding DismissNoticeCommand}" Style="{StaticResource DialogButton}" />
+                <TextBlock Text="{Binding Notice}" VerticalAlignment="Center" Margin="0,0,10,0" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Assertive" AutomationProperties.AutomationId="FileNotice"
+                           Foreground="{DynamicResource ConflictTextBrush}" />
             </DockPanel>
         </Border>
     </Grid>

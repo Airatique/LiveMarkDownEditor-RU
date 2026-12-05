@@ -1,6 +1,7 @@
 using System.IO;
 using Application;
 using Domain;
+using System.Text;
 
 namespace UI.Tests.TestDoubles;
 
@@ -8,12 +9,25 @@ namespace UI.Tests.TestDoubles;
 public sealed class FakeDocumentStore : IDocumentStore
 {
     private readonly Dictionary<string, string> _files = new();
+    public Task BeforeWrite { get; set; } = Task.CompletedTask;
 
     /// <summary>Seeds the store with a file at <paramref name="path"/> containing <paramref name="text"/>.</summary>
     public void Seed(string path, string text) => _files[path] = text;
 
     /// <summary>The text last saved to <paramref name="path"/>, or <see langword="null"/> if never saved.</summary>
     public string? SavedText(string path) => _files.TryGetValue(path, out var text) ? text : null;
+
+    /// <inheritdoc />
+    public async Task<DocumentFileRead> ReadAsync(string path, LegacyEncoding? knownLegacy = null, bool showPreview = false,
+        CancellationToken cancellationToken = default) =>
+        new DecodedDocument(await LoadAsync(path, cancellationToken), DocumentFileRead.Utf8);
+
+    /// <inheritdoc />
+    public async Task SaveEncodedAsync(string path, MarkdownDocument document, Encoding encoding, CancellationToken cancellationToken = default)
+    {
+        await BeforeWrite.WaitAsync(cancellationToken);
+        await SaveAsync(path, document, cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<MarkdownDocument> LoadAsync(string path, CancellationToken cancellationToken = default) =>

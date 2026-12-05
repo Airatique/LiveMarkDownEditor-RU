@@ -2818,6 +2818,15 @@ and tested.
   which assign it.
 - **Tested by:** `DocumentInkTests.*_INV098` and `MarkdownRichEditorRowBandingTests.*_INV098`.
 
+### INV-099 — Saving commits one complete document
+- The writer stages bytes in the destination directory, flushes and closes the staging file and commits it with one filesystem operation. Failed encoding, a lock or cancellation before commit preserves the previous document. Concurrent readers see a complete version. A failed save keeps the edits in the tab.
+- Source Panel edits reach the session immediately so Save captures the latest keystroke. Rebuilding the visual preview can wait for a typing pause. Edits made during the write remain dirty after a watcher notification.
+- **Tested by:** `AtomicDocumentWriterTests`, `FileDocumentStoreTests`, `EditorSessionEncodingTests` and `SourcePanelSaveTests`.
+
+### INV-100 — Opening text preserves the document encoding
+- A Unicode preamble takes priority. Unmarked text is checked as strict UTF-8. On failure, the editor offers Windows-1251 and CP866 previews of the same bytes. Cancelling leaves the file and workspace intact. Ordinary Save preserves the chosen encoding and refuses unrepresentable characters. Save As writes UTF-8 without a preamble. A watcher reuses the chosen legacy encoding for subsequent legacy content.
+- **Tested by:** `DocumentEncodingTests` and `EditorSessionEncodingTests`.
+
 <!--
 Add new invariants above using the next INV-### number. Never reuse a retired number.
 Every invariant MUST have at least one corresponding test before it is considered done.

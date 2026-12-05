@@ -1,0 +1,83 @@
+Unicode true
+RequestExecutionLevel user
+ManifestDPIAware true
+SetCompressor /SOLID lzma
+!include "MUI2.nsh"
+!include "LogicLib.nsh"
+!include "x64.nsh"
+
+!define APP "LiveMarkDownEditor RU"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Airatique.LiveMarkDownEditorRU"
+Name "${APP} ${VERSION}"
+OutFile "${SETUP_FILE}"
+InstallDir "$LOCALAPPDATA\Programs\LiveMarkDownEditor RU"
+InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
+ShowInstDetails nevershow
+ShowUninstDetails nevershow
+Icon "${APP_ICON}"
+UninstallIcon "${APP_ICON}"
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey /LANG=1049 "ProductName" "${APP}"
+VIAddVersionKey /LANG=1049 "FileDescription" "Установщик редактора Markdown для Windows x64"
+VIAddVersionKey /LANG=1049 "ProductVersion" "${VERSION}"
+VIAddVersionKey /LANG=1049 "FileVersion" "${VERSION}.0"
+VIAddVersionKey /LANG=1049 "LegalCopyright" "LiveMarkDownEditor — 317jamtay317 и участники. Русская редакция — Airatique."
+
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "Russian"
+
+!macro CheckEditorClosed
+    System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\LiveMarkDownEditor-RU") p.r0'
+    ${If} $0 P<> 0
+        System::Call 'kernel32::CloseHandle(p r0)'
+        MessageBox MB_OK|MB_ICONEXCLAMATION "Закройте LiveMarkDownEditor RU и повторите операцию." /SD IDOK
+        SetErrorLevel 2
+        Abort
+    ${EndIf}
+!macroend
+
+Function .onInit
+    ${IfNot} ${RunningX64}
+        MessageBox MB_OK|MB_ICONEXCLAMATION "Эта сборка предназначена для 64-разрядной Windows." /SD IDOK
+        SetErrorLevel 2
+        Abort
+    ${EndIf}
+    !insertmacro CheckEditorClosed
+FunctionEnd
+
+Function un.onInit
+    !insertmacro CheckEditorClosed
+FunctionEnd
+
+Section
+    SetShellVarContext current
+    SetOutPath "$INSTDIR"
+    File /r "${PAYLOAD}\*"
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\LiveMarkDownEditor-RU.exe"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Airatique"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
+    CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\LiveMarkDownEditor-RU.exe"
+SectionEnd
+
+Section "Uninstall"
+    SetShellVarContext current
+    ReadRegStr $0 HKCU "${UNINSTALL_KEY}" "InstallLocation"
+    ${If} $0 == $INSTDIR
+        Delete "$SMPROGRAMS\${APP}.lnk"
+        DeleteRegKey HKCU "${UNINSTALL_KEY}"
+    ${EndIf}
+    !include "${UNINSTALL_LIST}"
+    Delete "$INSTDIR\Uninstall.exe"
+    RMDir "$INSTDIR"
+SectionEnd

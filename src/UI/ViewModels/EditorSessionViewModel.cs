@@ -3,6 +3,7 @@ using System.Windows.Input;
 using Application;
 using Domain;
 using UI.Core;
+using UI.Notifications;
 
 namespace UI.ViewModels;
 
@@ -16,7 +17,7 @@ namespace UI.ViewModels;
 /// each side so only differences of content are shown (INV-025). Choosing files and managing Tabs
 /// belong to the <see cref="WorkspaceViewModel"/>, not here.
 /// </summary>
-public sealed class EditorSessionViewModel : ObservableObject, IDisposable
+public sealed partial class EditorSessionViewModel : ObservableObject, IDisposable
 {
     private readonly IDocumentStore _store;
     private readonly IDocumentWatcher _watcher;
@@ -41,16 +42,20 @@ public sealed class EditorSessionViewModel : ObservableObject, IDisposable
     /// <param name="watcher">The port that raises External Change for this session's Watched File.</param>
     /// <param name="dispatcher">Marshals External Change handling onto the UI thread.</param>
     /// <param name="roundTrip">Yields the Canonical Markdown of each side of a Conflict Difference (INV-025).</param>
+    /// <param name="encodingPrompt">Lets the reader choose a legacy encoding before opening the file.</param>
+    /// <param name="notices">Reports an unreadable document without changing the existing tab.</param>
     public EditorSessionViewModel(
         IDocumentStore store,
         IDocumentWatcher watcher,
         IUiDispatcher dispatcher,
-        IMarkdownRoundTrip roundTrip)
+        IMarkdownRoundTrip roundTrip, IEncodingPreviewPrompt? encodingPrompt = null, ISnackbarService? notices = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _watcher = watcher ?? throw new ArgumentNullException(nameof(watcher));
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
         _roundTrip = roundTrip ?? throw new ArgumentNullException(nameof(roundTrip));
+        _encodingPrompt = encodingPrompt;
+        _notices = notices;
 
         _watcher.Changed += OnWatcherChanged;
 
@@ -202,31 +207,6 @@ public sealed class EditorSessionViewModel : ObservableObject, IDisposable
     /// </summary>
     public ICommand ViewDifferenceCommand => _viewDifferenceCommand;
 
-    /// <summary>Loads the Markdown file at <paramref name="path"/> into this session and watches it.</summary>
-    /// <param name="path">The absolute path of the Watched File to load.</param>
-    public async Task LoadAsync(string path)
-    {
-        var document = await _store.LoadAsync(path).ConfigureAwait(true);
-        SetSourceText(document.Source.Text);
-        FilePath = path;
-        HasUnsavedEdits = false;
-        ChangeHighlight = [];
-        ClearConflict();
-        _watcher.Watch(path);
-    }
-
-    /// <summary>Saves this session's Markdown Document to <paramref name="path"/> and watches it.</summary>
-    /// <param name="path">The absolute path of the Watched File to save to.</param>
-    public async Task SaveAsync(string path)
-    {
-        await _store.SaveAsync(path, new MarkdownDocument(Markdown)).ConfigureAwait(true);
-        FilePath = path;
-        HasUnsavedEdits = false;
-        ChangeHighlight = [];
-        ClearConflict();
-        _watcher.Watch(path);
-    }
-
     /// <summary>
     /// Follows the Watched File to <paramref name="path"/>, where Rename File has just moved it
     /// (INV-082). The session now holds and watches the file at its new path, so its Tab shows the New
@@ -243,50 +223,10 @@ public sealed class EditorSessionViewModel : ObservableObject, IDisposable
         _watcher.Watch(path);
     }
 
-    /// <summary>
-    /// Handles an External Change to the Watched File: reloads live when the session is clean
-    /// (INV-007), or raises a Conflict when there are unsaved edits (INV-006). An External Change
-    /// that changes no content — the session's own save, or another writer restyling the file — is
-    /// ignored (INV-026).
-    /// </summary>
-    /// <param name="path">The path reported as changed.</param>
-    public async Task HandleExternalChangeAsync(string path)
-    {
-        if (FilePath is null || !string.Equals(path, FilePath, StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        MarkdownDocument disk;
-        try
-        {
-            disk = await _store.LoadAsync(path).ConfigureAwait(true);
-        }
-        catch (IOException)
-        {
-            return;
-        }
-
-        if (ChangesNoContent(disk.Source.Text))
-        {
-            return;
-        }
-
-        if (ExternalChangeReconciler.Reconcile(HasUnsavedEdits) == ExternalChangeResolution.ReloadFromDisk)
-        {
-            ReloadInto(disk.Source.Text);
-        }
-        else
-        {
-            _conflictingDiskText = disk.Source.Text;
-            HasConflict = true;
-            RefreshDifferenceIfVisible();
-        }
-    }
-
     /// <summary>Stops watching the Watched File and releases this session's watcher subscription.</summary>
     public void Dispose()
     {
+        _disposed = true;
         _watcher.Changed -= OnWatcherChanged;
         _watcher.StopWatching();
     }
@@ -304,6 +244,7 @@ public sealed class EditorSessionViewModel : ObservableObject, IDisposable
     private void ReloadFromDisk()
     {
         var disk = _conflictingDiskText;
+        if (_conflictingEncoding is { } encoding) SetDocumentEncoding(encoding);
         ClearConflict();
         ReloadInto(disk);
     }
@@ -375,6 +316,7 @@ public sealed class EditorSessionViewModel : ObservableObject, IDisposable
     {
         HasConflict = false;
         _conflictingDiskText = string.Empty;
+        _conflictingEncoding = null;
         HideDifference();
     }
 

@@ -336,7 +336,14 @@ public sealed partial class MarkdownRichEditor : RichTextBox
             return;
         }
 
-        editor.ProjectFromMarkdown(markdown);
+        if (editor.IsSourceEditing)
+        {
+            editor.ScheduleSourceProjection();
+        }
+        else
+        {
+            editor.ProjectFromMarkdown(markdown);
+        }
     }
 
     // The same source text against a different Base Directory names different pictures, so a Session

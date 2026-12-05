@@ -40,11 +40,11 @@ public sealed class FileSystemDocumentWatcher : IDocumentWatcher, IDisposable
             _watcher = new FileSystemWatcher(directory, fileName)
             {
                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
-                EnableRaisingEvents = true,
             };
             _watcher.Changed += OnFileSystemEvent;
             _watcher.Created += OnFileSystemEvent;
             _watcher.Renamed += OnFileSystemEvent;
+            _watcher.EnableRaisingEvents = true;
         }
     }
 

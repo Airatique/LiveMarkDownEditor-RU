@@ -14,14 +14,15 @@ public sealed partial class WorkspaceViewModel
     /// Workspace.
     /// </summary>
     /// <param name="path">The absolute path of the Startup Document.</param>
-    public async Task OpenStartupDocumentAsync(string path)
+    public async Task<bool> OpenStartupDocumentAsync(string path)
     {
-        await OpenPathAsync(path).ConfigureAwait(true);
+        if (!await OpenPathAsync(path).ConfigureAwait(true)) return false;
 
         // Bring the Folder tab in front first (INV-046): the Folder Panel can only reveal and highlight
         // a row it has laid out, and a tree built behind the Outline has none. A Folder Panel not yet
         // shown selects its own tab as opening the folder shows it.
         SideDock.SelectFolderTabCommand.Execute(null);
         await Folder.OpenFolderHoldingAsync(path).ConfigureAwait(true);
+        return true;
     }
 }

@@ -90,7 +90,7 @@ public sealed partial class WorkspaceViewModel
             return;
         }
 
-        await session.SaveAsync(path).ConfigureAwait(true);
+        await session.SaveAsync(path, saveAsUtf8: true).ConfigureAwait(true);
         await FollowSavedAsync(session).ConfigureAwait(true);
         RememberRecent(path);
         await PersistStateAsync().ConfigureAwait(true);
@@ -116,7 +116,7 @@ public sealed partial class WorkspaceViewModel
 
         RememberRecent(path);
         await PersistStateAsync().ConfigureAwait(true);
-        return true;
+        return !session.HasUnsavedEdits;
     }
 
     // A save that gave the Tab a different file changes FilePath without changing the Active Session, so

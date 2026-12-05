@@ -23,6 +23,7 @@ public static class UiRegistry
             services.AddSingleton<ISnackbarService, SnackbarService>();
             services.AddSingleton<IGlobalExceptionHandler, GlobalExceptionHandler>();
             services.AddSingleton<IFilePicker, Win32FilePicker>();
+            services.AddSingleton<IEncodingPreviewPrompt, WindowEncodingPreviewPrompt>();
             services.AddSingleton<IFolderPicker, Win32FolderPicker>();
             services.AddSingleton<IUiDispatcher, WpfDispatcher>();
             services.AddSingleton<IUnsavedEditsPrompt, MessageBoxUnsavedEditsPrompt>();

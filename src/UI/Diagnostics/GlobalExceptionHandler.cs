@@ -19,6 +19,8 @@ public sealed class GlobalExceptionHandler(
         ArgumentNullException.ThrowIfNull(exception);
 
         logger.LogError(exception, "Unhandled exception surfaced from {Source}.", source);
-        snackbar.Show("Произошла ошибка. Подробности записаны в журнал.");
+        snackbar.Show(exception is System.IO.IOException or UnauthorizedAccessException
+            ? exception.Message
+            : "Произошла ошибка. Подробности записаны в журнал.");
     }
 }

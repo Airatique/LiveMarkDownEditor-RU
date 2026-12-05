@@ -1,5 +1,6 @@
 using Domain;
 using System.Diagnostics;
+using System.Windows;
 using System.Windows.Threading;
 using UI.Wysiwyg;
 
@@ -11,6 +12,50 @@ namespace UI.Controls;
 // the Outline, Find — runs once it is whole. A newer source abandons the rest of an older one.
 public sealed partial class MarkdownRichEditor
 {
+    /// <summary>Coalesces visual updates while the user types in the Source Panel.</summary>
+    public static readonly DependencyProperty IsSourceEditingProperty = DependencyProperty.Register(
+        nameof(IsSourceEditing), typeof(bool), typeof(MarkdownRichEditor),
+        new PropertyMetadata(false, (sender, change) =>
+        {
+            if (change.NewValue is false)
+            {
+                ((MarkdownRichEditor)sender).FlushSourceProjection();
+            }
+        }));
+
+    /// <summary>Whether the Source Panel currently has keyboard focus.</summary>
+    public bool IsSourceEditing
+    {
+        get => (bool)GetValue(IsSourceEditingProperty);
+        set => SetValue(IsSourceEditingProperty, value);
+    }
+
+    private DispatcherTimer? _sourceProjectionTimer;
+
+    private void ScheduleSourceProjection()
+    {
+        if (_sourceProjectionTimer is null)
+        {
+            _sourceProjectionTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+            _sourceProjectionTimer.Tick += (_, _) => FlushSourceProjection();
+        }
+        _sourceProjectionTimer.Stop();
+        _sourceProjectionTimer.Start();
+    }
+
+    private void FlushSourceProjection()
+    {
+        if (_sourceProjectionTimer?.IsEnabled != true)
+        {
+            return;
+        }
+        _sourceProjectionTimer.Stop();
+        if (Markdown != _lastCaptured)
+        {
+            ProjectFromMarkdown(Markdown);
+        }
+    }
+
     /// <summary>
     /// The length of source text, in characters, at which a Markdown Document is a Large Document and is
     /// opened by Progressive Projection (INV-095).

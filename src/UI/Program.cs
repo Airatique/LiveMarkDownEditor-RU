@@ -115,6 +115,8 @@ public static class Program
             var window = host.Services.GetRequiredService<MainWindow>();
             var workspace = host.Services.GetRequiredService<WorkspaceViewModel>();
             window.DataContext = workspace;
+            host.Services.GetRequiredService<UI.Notifications.ISnackbarService>().MessageShown += (_, message) =>
+                window.Dispatcher.InvokeAsync(() => workspace.ShowNotice(message.Content));
             ConfirmBeforeClosing(window, workspace);
 
             // Mirror the Recent Files to the Windows Jump List whenever they change (INV-037).

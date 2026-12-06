@@ -8,7 +8,7 @@ PEAddResource "${MARKDOWN_MENU_STRINGS}" "#6" "#2001" 0
 !define MD_TYPE "Airatique.LiveMarkDownEditorRU.Markdown"
 !define MD_TEMPLATE "Assets\ShellNew\Blank.md"
 
-!macro NotifyMarkdownNew
+!macro NotifyMarkdownAssociations
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 
@@ -126,7 +126,6 @@ FunctionEnd
             !insertmacro AddMarkdownLabel "ItemName" 32001
         ${EndIf}
     ${EndIf}
-    !insertmacro NotifyMarkdownNew
     Pop $2
     Pop $1
     Pop $0
@@ -139,7 +138,6 @@ FunctionEnd
     ReadRegStr $0 HKCU "${UNINSTALL_KEY}" "MarkdownNewOwnerDir"
     ${If} $0 != ""
         !insertmacro ClearOwnedMarkdownNew
-        !insertmacro NotifyMarkdownNew
     ${EndIf}
     Pop $2
     Pop $1

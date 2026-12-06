@@ -10,6 +10,7 @@ SetCompressor /SOLID lzma
 !define APP "LiveMarkDownEditor RU"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Airatique.LiveMarkDownEditorRU"
 !include "markdown-new-menu.nsh"
+!include "markdown-default-editor.nsh"
 Name "${APP} ${VERSION}"
 OutFile "${SETUP_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\LiveMarkDownEditor RU"
@@ -27,34 +28,49 @@ VIAddVersionKey /LANG=1049 "LegalCopyright" "LiveMarkDownEditor — 317jamtay317
 
 Var ExplorerNewMarkdown
 Var ExplorerNewMarkdownCheckbox
+Var MarkdownDefaultSettingsRequested
+Var MarkdownDefaultEditorCheckbox
 
 !insertmacro MUI_PAGE_WELCOME
-Page custom ExplorerNewMarkdownPage
+Page custom MarkdownIntegrationPage
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Russian"
 
-Function ExplorerNewMarkdownPage
+Function MarkdownIntegrationPage
     nsDialogs::Create 1018
     Pop $0
     ${If} $0 == error
         Abort
     ${EndIf}
-    !insertmacro MUI_HEADER_TEXT "Меню «Создать» Проводника" "Создавайте пустые файлы .md прямо в папке или на рабочем столе."
+    !insertmacro MUI_HEADER_TEXT "Проводник и файлы .md" "Настройте меню «Создать» и выбор редактора по умолчанию."
     ${NSD_CreateCheckbox} 0 0 100% 24u "Добавить «Документ Markdown (.md)» в меню «Создать» Проводника"
     Pop $ExplorerNewMarkdownCheckbox
     ${If} $ExplorerNewMarkdown == 1
         ${NSD_Check} $ExplorerNewMarkdownCheckbox
     ${EndIf}
     ${NSD_OnClick} $ExplorerNewMarkdownCheckbox ExplorerNewMarkdownToggled
+    ${NSD_CreateCheckbox} 0 32u 100% 32u "Выбрать LiveMarkDownEditor RU редактором по умолчанию для .md"
+    Pop $MarkdownDefaultEditorCheckbox
+    ${If} $MarkdownDefaultSettingsRequested == 1
+        ${NSD_Check} $MarkdownDefaultEditorCheckbox
+    ${EndIf}
+    ${NSD_OnClick} $MarkdownDefaultEditorCheckbox MarkdownDefaultEditorToggled
+    ${NSD_CreateLabel} 0 68u 100% 52u "Если этот пункт выбран, после завершения установки откроются «Параметры Windows». Выберите «.md», затем «LiveMarkDownEditor RU» и подтвердите выбор."
+    Pop $0
     nsDialogs::Show
 FunctionEnd
 
 Function ExplorerNewMarkdownToggled
     Pop $0
     ${NSD_GetState} $0 $ExplorerNewMarkdown
+FunctionEnd
+
+Function MarkdownDefaultEditorToggled
+    Pop $0
+    ${NSD_GetState} $0 $MarkdownDefaultSettingsRequested
 FunctionEnd
 
 !macro CheckEditorClosed
@@ -74,9 +90,17 @@ Function .onInit
         Abort
     ${EndIf}
     !insertmacro CheckEditorClosed
+    StrCpy $MarkdownDefaultSettingsRequested 0
     ReadRegDWORD $ExplorerNewMarkdown HKCU "${UNINSTALL_KEY}" "ExplorerNewMarkdown"
     ${If} $ExplorerNewMarkdown != 1
         StrCpy $ExplorerNewMarkdown 0
+    ${EndIf}
+FunctionEnd
+
+Function .onInstSuccess
+    ${If} $MarkdownDefaultSettingsRequested == 1
+    ${AndIfNot} ${Silent}
+        Call OpenMarkdownDefaultSettings
     ${EndIf}
 FunctionEnd
 
@@ -95,6 +119,8 @@ Section
     ${Else}
         !insertmacro RemoveMarkdownNew
     ${EndIf}
+    !insertmacro RegisterMarkdownEditor
+    !insertmacro NotifyMarkdownAssociations
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\LiveMarkDownEditor-RU.exe"
@@ -113,6 +139,8 @@ Section "Uninstall"
     ${If} $0 == $INSTDIR
         Delete "$SMPROGRAMS\${APP}.lnk"
         !insertmacro RemoveMarkdownNew
+        !insertmacro UnregisterMarkdownEditor
+        !insertmacro NotifyMarkdownAssociations
         DeleteRegKey HKCU "${UNINSTALL_KEY}"
     ${EndIf}
     !include "${UNINSTALL_LIST}"

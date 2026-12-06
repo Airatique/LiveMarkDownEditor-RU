@@ -44,11 +44,13 @@ public sealed partial class EditorSessionViewModel : ObservableObject, IDisposab
     /// <param name="roundTrip">Yields the Canonical Markdown of each side of a Conflict Difference (INV-025).</param>
     /// <param name="encodingPrompt">Lets the reader choose a legacy encoding before opening the file.</param>
     /// <param name="notices">Reports an unreadable document without changing the existing tab.</param>
+    /// <param name="diagramHistoryStore">Stores the saved file's optional diagram histories on this computer.</param>
     public EditorSessionViewModel(
         IDocumentStore store,
         IDocumentWatcher watcher,
         IUiDispatcher dispatcher,
-        IMarkdownRoundTrip roundTrip, IEncodingPreviewPrompt? encodingPrompt = null, ISnackbarService? notices = null)
+        IMarkdownRoundTrip roundTrip, IEncodingPreviewPrompt? encodingPrompt = null, ISnackbarService? notices = null,
+        IDiagramHistoryStore? diagramHistoryStore = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _watcher = watcher ?? throw new ArgumentNullException(nameof(watcher));
@@ -56,6 +58,8 @@ public sealed partial class EditorSessionViewModel : ObservableObject, IDisposab
         _roundTrip = roundTrip ?? throw new ArgumentNullException(nameof(roundTrip));
         _encodingPrompt = encodingPrompt;
         _notices = notices;
+        _diagramHistoryStore = diagramHistoryStore;
+        DiagramHistory.Accepted += PersistCleanHistory;
 
         _watcher.Changed += OnWatcherChanged;
 
@@ -221,12 +225,14 @@ public sealed partial class EditorSessionViewModel : ObservableObject, IDisposab
 
         FilePath = path;
         _watcher.Watch(path);
+        if (!HasUnsavedEdits) _ = FlushDiagramHistoryAsync(copyToNewPath: true);
     }
 
     /// <summary>Stops watching the Watched File and releases this session's watcher subscription.</summary>
     public void Dispose()
     {
         _disposed = true;
+        DiagramHistory.Accepted -= PersistCleanHistory;
         _watcher.Changed -= OnWatcherChanged;
         _watcher.StopWatching();
     }

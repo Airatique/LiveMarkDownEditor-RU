@@ -18,9 +18,12 @@ public sealed class WindowDiagramBuilder(AppearanceViewModel appearance) : IDiag
     private readonly AppearanceViewModel _appearance = appearance ?? throw new ArgumentNullException(nameof(appearance));
 
     /// <inheritdoc />
-    public string? Build(string? existingSource)
+    public string? Build(string? existingSource) => Build(existingSource, new DiagramEditSession());
+
+    /// <inheritdoc />
+    public string? Build(string? existingSource, DiagramEditSession session)
     {
-        var viewModel = new DiagramBuilderViewModel(existingSource, _appearance.IsDarkTheme);
+        var viewModel = session.Open(existingSource, _appearance.IsDarkTheme);
         var window = new DiagramBuilderWindow
         {
             DataContext = viewModel,
@@ -32,6 +35,7 @@ public sealed class WindowDiagramBuilder(AppearanceViewModel appearance) : IDiag
 
         window.ShowDialog();
 
+        session.Accept(viewModel);
         // A cancelled builder yields null, and makes no edit (INV-053).
         return viewModel.Result;
     }

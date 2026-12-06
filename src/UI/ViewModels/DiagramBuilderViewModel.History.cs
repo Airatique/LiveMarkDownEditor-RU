@@ -49,6 +49,12 @@ public sealed partial class DiagramBuilderViewModel
         var entry = redo ? _history[_historyCursor] : _history[_historyCursor - 1];
         var state = redo ? entry.After : entry.Before;
         int selected = redo ? entry.SelectedGroup : entry.PreviousGroup;
+        _historyCursor += redo ? 1 : -1;
+        RestoreState(state, selected);
+    }
+
+    private void RestoreState(DiagramState state, int selected, bool reopening = false)
+    {
         _refreshingGroups = _coercing = true;
         try
         {
@@ -61,6 +67,13 @@ public sealed partial class DiagramBuilderViewModel
             _newGroups.AddRange(state.NewGroups);
             _placements.Clear();
             foreach (var (node, group) in state.Placements) _placements.Add(node, group);
+            if (reopening)
+            {
+                foreach (var node in Nodes)
+                {
+                    if (state.Positions.TryGetValue(node.Id, out var saved)) (node.X, node.Y) = saved;
+                }
+            }
             RefreshCanvas(state.Graph, state);
             _placed = state.Placed;
             _currentSource = state.Source;
@@ -77,7 +90,6 @@ public sealed partial class DiagramBuilderViewModel
         }
         finally { _refreshingGroups = _coercing = false; }
 
-        _historyCursor += redo ? 1 : -1;
         _historyState = state;
         IsRenamingGroup = false;
         SelectGroup(selected);

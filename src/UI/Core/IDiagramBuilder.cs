@@ -1,3 +1,5 @@
+using UI.ViewModels;
+
 namespace UI.Core;
 
 /// <summary>
@@ -16,4 +18,7 @@ public interface IDiagramBuilder
     /// <param name="existingSource">The Mermaid source to edit graphically, or <see langword="null"/> for a new diagram.</param>
     /// <returns>The Mermaid source to insert, or <see langword="null"/> if the builder was cancelled.</returns>
     string? Build(string? existingSource);
+
+    /// <summary>Edits a diagram using the history associated with its block in the current document.</summary>
+    string? Build(string? existingSource, DiagramEditSession session) => Build(existingSource);
 }

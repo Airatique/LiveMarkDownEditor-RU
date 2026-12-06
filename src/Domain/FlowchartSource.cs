@@ -95,6 +95,9 @@ public sealed partial class FlowchartSource
     /// <summary>The editable nodes and links in original declaration order.</summary>
     public DiagramGraph Graph { get; }
 
+    /// <summary>The source against which the editable node and edge locations are indexed.</summary>
+    public string Source => _original;
+
     /// <summary>Returns whether the source has already used an ID, including subgraphs and opaque statements.</summary>
     public bool ContainsIdentifier(string id) => _reserved.Contains(id);
 

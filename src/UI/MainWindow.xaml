@@ -1701,6 +1701,7 @@
                                                      BaseDirectory="{Binding ActiveSession.BaseDirectory}"
                                                      LinkPrompt="{Binding LinkPrompt}"
                                                      DiagramBuilder="{Binding DiagramBuilder}"
+                                                     DiagramHistory="{Binding ActiveSession.DiagramHistory}"
                                                      DiagramImageRenderer="{Binding DiagramImageRenderer}"
                                                      SyntaxHighlighter="{Binding SyntaxHighlighter}"
                                                      IsDarkTheme="{Binding Appearance.IsDarkTheme}"

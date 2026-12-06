@@ -23,7 +23,7 @@ internal static class DiagramBlockEditing
     /// </summary>
     /// <param name="editor">The editing surface to write into.</param>
     /// <param name="mermaidSource">The Mermaid source to insert.</param>
-    internal static void InsertOrReplaceDiagramAtCaret(RichTextBox editor, string mermaidSource)
+    internal static BlockUIContainer InsertOrReplaceDiagramAtCaret(RichTextBox editor, string mermaidSource)
     {
         ArgumentNullException.ThrowIfNull(editor);
         ArgumentNullException.ThrowIfNull(mermaidSource);
@@ -55,6 +55,7 @@ internal static class DiagramBlockEditing
             // block — has nowhere below to go. Park the caret in the line after it instead (INV-055).
             var trailing = VisualDocumentTraversal.EnsureParagraphAfter(document, block);
             editor.CaretPosition = trailing is not null ? trailing.ContentStart : block.ContentEnd;
+            return block;
         }
         finally
         {

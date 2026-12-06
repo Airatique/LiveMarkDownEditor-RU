@@ -23,6 +23,7 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
     private readonly RelayCommand _deleteSelectedCommand;
     private readonly RelayCommand _insertCommand;
     private readonly string? _originalSource;
+    private string? _openedSource;
     private readonly string _initialGraphSource;
     private FlowchartSource? _flowchart;
     private readonly FlowchartSource? _originalFlowchart;
@@ -44,6 +45,7 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
     {
         IsDark = isDark;
         _originalSource = string.IsNullOrWhiteSpace(existingSource) ? null : existingSource;
+        _openedSource = _originalSource;
         bool parsed = DiagramGraph.TryParse(existingSource, out var graph, out _flowchart);
         _originalFlowchart = _flowchart;
         _membership = FlowchartMembership.Read(_flowchart is null ? "flowchart TB" : existingSource!);
@@ -195,7 +197,7 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
     }
 
     private bool CanInsert() => CanEditGraph && _canApply &&
-        (!NeedsConversionConsent || AllowConversion || MermaidSource == _originalSource);
+        (!NeedsConversionConsent || AllowConversion || MermaidSource == _openedSource);
 
     /// <summary>
     /// The Mermaid source the user chose to write, or <see langword="null"/> when the builder was

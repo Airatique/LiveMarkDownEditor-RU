@@ -340,7 +340,7 @@ public sealed class MarkdownToFlowDocumentProjector
         return paragraph;
     }
 
-    private static string ExtractCode(LeafBlock codeBlock)
+    internal static string ExtractCode(LeafBlock codeBlock)
     {
         var lines = codeBlock.Lines;
         var slices = new List<string>(lines.Count);

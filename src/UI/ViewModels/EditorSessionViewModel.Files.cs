@@ -37,6 +37,8 @@ public sealed partial class EditorSessionViewModel
         {
             var file = await ReadDocumentAsync(path, null, showPreview);
             if (file is null || _disposed) return false;
+            if (!string.Equals(path, FilePath, StringComparison.OrdinalIgnoreCase)) await LoadDiagramHistoryAsync(path);
+            if (_disposed) return false;
             SetSourceText(file.Document.Source.Text);
             SetDocumentEncoding(file.Encoding);
             _lastDiskText = Markdown;
@@ -58,6 +60,9 @@ public sealed partial class EditorSessionViewModel
         {
             var snapshot = Markdown;
             var encoding = saveAsUtf8 ? DocumentFileRead.Utf8 : _encoding;
+            bool newPath = !string.Equals(FilePath, path, StringComparison.OrdinalIgnoreCase);
+            string? history = _diagramHistoryStore is null ? null : DiagramHistory.ForSave(snapshot);
+            long historyRevision = DiagramHistory.Revision;
             await _store.SaveEncodedAsync(path, new MarkdownDocument(snapshot), encoding);
             if (_disposed) return;
             FilePath = path;
@@ -67,6 +72,7 @@ public sealed partial class EditorSessionViewModel
             ChangeHighlight = [];
             ClearConflict();
             _watcher.Watch(path);
+            await SaveDiagramHistoryAsync(path, history, historyRevision, newPath);
         }
         finally { _fileOperations.Release(); }
     }

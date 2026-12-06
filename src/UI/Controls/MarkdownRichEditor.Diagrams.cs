@@ -1,6 +1,8 @@
 using System.Windows;
+using System.Windows.Documents;
 using Domain;
 using UI.Core;
+using UI.ViewModels;
 using UI.Wysiwyg;
 
 namespace UI.Controls;
@@ -53,6 +55,17 @@ public sealed partial class MarkdownRichEditor
     public static readonly DependencyProperty CurrentDiagramSourceProperty = CurrentDiagramSourcePropertyKey.DependencyProperty;
 
     private readonly MermaidRenderCoordinator _diagramRenderer = new();
+    private readonly DocumentDiagramHistory _localDiagramHistory = new();
+    /// <summary>Identifies the history owned by the active document, including untitled tabs.</summary>
+    public static readonly DependencyProperty DiagramHistoryProperty = DependencyProperty.Register(
+        nameof(DiagramHistory), typeof(DocumentDiagramHistory), typeof(MarkdownRichEditor),
+        new PropertyMetadata(null, OnDiagramHistoryChanged));
+    /// <summary>The document's diagram histories, shared across editor projections and builder windows.</summary>
+    public DocumentDiagramHistory? DiagramHistory
+    {
+        get => (DocumentDiagramHistory?)GetValue(DiagramHistoryProperty);
+        set => SetValue(DiagramHistoryProperty, value);
+    }
 
     /// <summary>
     /// The Diagram Builder that Open Diagram Builder asks for a diagram to insert. Left
@@ -98,12 +111,49 @@ public sealed partial class MarkdownRichEditor
     /// </summary>
     public void OpenDiagramBuilderAtCaret()
     {
-        var previous = MermaidDiagram.SourceAt(CaretPosition);
-        var source = DiagramBuilder?.Build(previous);
-        if (source is not null && !string.Equals(source, previous, StringComparison.Ordinal))
+        if (DiagramBuilder is not { } builder || IsLoading) return;
+        var history = DiagramHistory ?? _localDiagramHistory;
+        var caret = VisualDocumentTraversal.TopLevelBlockOf(CaretPosition);
+        var previous = MermaidDiagram.SourceOfBlock(caret);
+        var diagrams = DiagramBlocks();
+        history.Synchronize(diagrams);
+        long revision = history.Revision;
+        int index = diagrams.FindIndex(d => ReferenceEquals(d.Block, caret));
+        var session = history.Open(index);
+        var source = builder.Build(previous, session);
+        // The modal dialog can outlive an external reload or a change of active document.
+        if (source is null || history != (DiagramHistory ?? _localDiagramHistory) || history.Revision != revision ||
+            caret != VisualDocumentTraversal.TopLevelBlockOf(CaretPosition) ||
+            !DiagramEditSession.SameSource(previous, MermaidDiagram.SourceOfBlock(caret))) return;
+        var current = DiagramBlocks();
+        history.Synchronize(current);
+        index = current.FindIndex(d => ReferenceEquals(d.Block, caret));
+        Block? target = caret;
+        if (!DiagramEditSession.SameSource(source, previous))
         {
-            InsertOrReplaceDiagramAtCaret(source);
+            target = WriteDiagram(source);
         }
+        var after = DiagramBlocks();
+        int savedIndex = after.FindIndex(d => ReferenceEquals(d.Block, target));
+        if (savedIndex >= 0) history.Accept(index, savedIndex, after[savedIndex], session);
+    }
+
+    private List<DocumentDiagramHistory.Diagram> DiagramBlocks() => BuildLogicalBlocks()
+        .Where(b => MermaidDiagram.SourceOfBlock(b) is not null)
+        .Select(b => new DocumentDiagramHistory.Diagram(b, MermaidDiagram.SourceOfBlock(b)!)).ToList();
+
+    private static void OnDiagramHistoryChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var editor = (MarkdownRichEditor)d;
+        if (e.OldValue is DocumentDiagramHistory old) old.SynchronizingForSave -= editor.SynchronizeForSave;
+        if (e.NewValue is DocumentDiagramHistory active) active.SynchronizingForSave += editor.SynchronizeForSave;
+    }
+
+    private void SynchronizeForSave(string markdown)
+    {
+        // Live block identity distinguishes identical siblings after one is moved or removed.
+        if (Dispatcher.CheckAccess() && !IsLoading && markdown == _lastCaptured && markdown == Markdown)
+            DiagramHistory?.Synchronize(DiagramBlocks());
     }
 
     /// <summary>
@@ -112,10 +162,13 @@ public sealed partial class MarkdownRichEditor
     /// Markdown like any other edit (INV-053/INV-018).
     /// </summary>
     /// <param name="mermaidSource">The Mermaid source to write.</param>
-    public void InsertOrReplaceDiagramAtCaret(string mermaidSource)
+    public void InsertOrReplaceDiagramAtCaret(string mermaidSource) => WriteDiagram(mermaidSource);
+
+    private Block WriteDiagram(string mermaidSource)
     {
-        DiagramBlockEditing.InsertOrReplaceDiagramAtCaret(this, mermaidSource);
+        var block = DiagramBlockEditing.InsertOrReplaceDiagramAtCaret(this, mermaidSource);
         RenderDiagrams();
+        return block;
     }
 
     private static void OnDiagramImageRendererChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

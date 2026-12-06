@@ -59,6 +59,9 @@ public sealed partial class FlowchartMembership
     /// <summary>The source's group hierarchy in declaration order.</summary>
     public FlowchartGroupMap Map { get; }
 
+    /// <summary>The source against which pending group and node placements are indexed.</summary>
+    public string Source => _source;
+
     /// <summary>Reads a source document without changing it.</summary>
     public static FlowchartMembership Read(string source) => new(source);
 

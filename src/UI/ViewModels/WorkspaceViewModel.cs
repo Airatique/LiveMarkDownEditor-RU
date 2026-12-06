@@ -431,6 +431,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
 
     private async Task<bool> ConfirmSessionCloseAsync(EditorSessionViewModel session)
     {
+        await session.FlushDiagramHistoryAsync().ConfigureAwait(true);
         if (!session.HasUnsavedEdits)
         {
             return true;

@@ -48,6 +48,11 @@ public static class InfrastructureRegistry
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                     "LiveMarkDownEditor-RU",
                     "workspace.json")));
+            services.AddSingleton<IDiagramHistoryStore>(_ => new FileDiagramHistoryStore(
+                Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "LiveMarkDownEditor-RU",
+                    "DiagramHistory")));
 
             // Transient: each Editor Session (Tab) owns its own watcher so several Tabs can watch
             // different Watched Files at once.

@@ -35,7 +35,10 @@ try {
 
     if ($Setup) {
         Rename-Item -LiteralPath (Join-Path $stage 'UI.exe') -NewName 'LiveMarkDownEditor-RU.exe'
+        $shellNew = [IO.Directory]::CreateDirectory((Join-Path $stage 'Assets\ShellNew')).FullName
+        [IO.File]::WriteAllBytes((Join-Path $shellNew 'Blank.md'), [byte[]]@())
         $listPath = "$temporaryArchive.nsh"
+        $stringsPath = "$temporaryArchive.strings"
         $files = Get-ChildItem -LiteralPath $stage -Recurse -File
         $folders = Get-ChildItem -LiteralPath $stage -Recurse -Directory | Sort-Object { $_.FullName.Length } -Descending
         $entries = @(
@@ -44,11 +47,24 @@ try {
         )
         [IO.File]::WriteAllLines($listPath, [string[]]$entries, [Text.UTF8Encoding]::new($true))
         try {
+            # A Win32 RT_STRING block contains 16 length-prefixed UTF-16 strings.
+            # IDs 32000 and 32001 label the Explorer command and the new file.
+            $writer = [IO.BinaryWriter]::new([IO.File]::Create($stringsPath))
+            try {
+                foreach ($label in 'Документ Markdown (.md)', 'Документ Markdown') {
+                    $writer.Write([uint16]$label.Length)
+                    $writer.Write([Text.Encoding]::Unicode.GetBytes($label))
+                }
+                $writer.Write([byte[]]::new(28))
+            } finally { $writer.Dispose() }
             $icon = Join-Path $repository 'src\UI\Assets\app.ico'
-            & $MakeNsis /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" "/DPAYLOAD=$stage" "/DAPP_ICON=$icon" "/DSETUP_FILE=$temporaryArchive" "/DUNINSTALL_LIST=$listPath" (Join-Path $repository 'installer\russian-edition.nsi')
+            & $MakeNsis /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" "/DPAYLOAD=$stage" "/DAPP_ICON=$icon" "/DSETUP_FILE=$temporaryArchive" "/DUNINSTALL_LIST=$listPath" "/DMARKDOWN_MENU_STRINGS=$stringsPath" (Join-Path $repository 'installer\russian-edition.nsi')
             if ($LASTEXITCODE -ne 0) { throw "Сборка установщика завершилась с кодом $LASTEXITCODE." }
             [IO.File]::Move($temporaryArchive, $archive)
-        } finally { [IO.File]::Delete($listPath) }
+        } finally {
+            [IO.File]::Delete($listPath)
+            [IO.File]::Delete($stringsPath)
+        }
         Get-FileHash -LiteralPath $archive -Algorithm SHA256
         return
     }

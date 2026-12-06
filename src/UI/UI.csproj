@@ -16,7 +16,7 @@
         <Product>LiveMarkDownEditor RU</Product>
         <AssemblyTitle>LiveMarkDownEditor RU</AssemblyTitle>
         <Description>Визуальный редактор Markdown для Windows</Description>
-        <Version>1.6.0</Version>
+        <Version>1.7.0</Version>
         <UserSecretsId>5eb148c6-9263-4820-b08f-1e34e1e5aaf1</UserSecretsId>
         <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     </PropertyGroup>

@@ -5,9 +5,11 @@ SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "x64.nsh"
+!include "nsDialogs.nsh"
 
 !define APP "LiveMarkDownEditor RU"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Airatique.LiveMarkDownEditorRU"
+!include "markdown-new-menu.nsh"
 Name "${APP} ${VERSION}"
 OutFile "${SETUP_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\LiveMarkDownEditor RU"
@@ -23,12 +25,37 @@ VIAddVersionKey /LANG=1049 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1049 "FileVersion" "${VERSION}.0"
 VIAddVersionKey /LANG=1049 "LegalCopyright" "LiveMarkDownEditor — 317jamtay317 и участники. Русская редакция — Airatique."
 
+Var ExplorerNewMarkdown
+Var ExplorerNewMarkdownCheckbox
+
 !insertmacro MUI_PAGE_WELCOME
+Page custom ExplorerNewMarkdownPage
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Russian"
+
+Function ExplorerNewMarkdownPage
+    nsDialogs::Create 1018
+    Pop $0
+    ${If} $0 == error
+        Abort
+    ${EndIf}
+    !insertmacro MUI_HEADER_TEXT "Меню «Создать» Проводника" "Создавайте пустые файлы .md прямо в папке или на рабочем столе."
+    ${NSD_CreateCheckbox} 0 0 100% 24u "Добавить «Документ Markdown (.md)» в меню «Создать» Проводника"
+    Pop $ExplorerNewMarkdownCheckbox
+    ${If} $ExplorerNewMarkdown == 1
+        ${NSD_Check} $ExplorerNewMarkdownCheckbox
+    ${EndIf}
+    ${NSD_OnClick} $ExplorerNewMarkdownCheckbox ExplorerNewMarkdownToggled
+    nsDialogs::Show
+FunctionEnd
+
+Function ExplorerNewMarkdownToggled
+    Pop $0
+    ${NSD_GetState} $0 $ExplorerNewMarkdown
+FunctionEnd
 
 !macro CheckEditorClosed
     System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\LiveMarkDownEditor-RU") p.r0'
@@ -47,6 +74,10 @@ Function .onInit
         Abort
     ${EndIf}
     !insertmacro CheckEditorClosed
+    ReadRegDWORD $ExplorerNewMarkdown HKCU "${UNINSTALL_KEY}" "ExplorerNewMarkdown"
+    ${If} $ExplorerNewMarkdown != 1
+        StrCpy $ExplorerNewMarkdown 0
+    ${EndIf}
 FunctionEnd
 
 Function un.onInit
@@ -58,6 +89,12 @@ Section
     SetOutPath "$INSTDIR"
     File /r "${PAYLOAD}\*"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "ExplorerNewMarkdown" $ExplorerNewMarkdown
+    ${If} $ExplorerNewMarkdown == 1
+        !insertmacro InstallMarkdownNew
+    ${Else}
+        !insertmacro RemoveMarkdownNew
+    ${EndIf}
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\LiveMarkDownEditor-RU.exe"
@@ -75,6 +112,7 @@ Section "Uninstall"
     ReadRegStr $0 HKCU "${UNINSTALL_KEY}" "InstallLocation"
     ${If} $0 == $INSTDIR
         Delete "$SMPROGRAMS\${APP}.lnk"
+        !insertmacro RemoveMarkdownNew
         DeleteRegKey HKCU "${UNINSTALL_KEY}"
     ${EndIf}
     !include "${UNINSTALL_LIST}"

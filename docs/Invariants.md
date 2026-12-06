@@ -2841,7 +2841,8 @@ and tested.
 ### INV-103 — Editing a Flowchart Group
 - Renaming changes its displayed title and keeps its Mermaid identity and references. Removing a group unwraps it: direct nodes and child groups move to its parent, its local direction and group-specific references are removed, and surviving edges retain their styles.
 - Moving a group changes its parent with the whole subtree intact. The diagram root is a destination only. Self-drops and cycles are rejected. Commands compose with pending node and edge edits and leave the last valid source intact on rejection or cancellation.
-- **Tested by:** `FlowchartGroupEditingTests`, `FlowchartGroupReferencesTests` and `DiagramBuilderGroupEditingTests`.
+- The builder holds up to 100 edits in session order. Undo restores the previous Mermaid text, including comments, group identities, edge order and styles. Redo restores the corresponding edited text. A new edit discards the redo branch. Selecting a group or rejecting a drop keeps the history. Text editors handle their own keyboard undo and redo.
+- **Tested by:** `FlowchartGroupEditingTests`, `FlowchartGroupReferencesTests`, `DiagramBuilderGroupEditingTests` and `DiagramBuilderHistoryTests`.
 
 <!--
 Add new invariants above using the next INV-### number. Never reuse a retired number.

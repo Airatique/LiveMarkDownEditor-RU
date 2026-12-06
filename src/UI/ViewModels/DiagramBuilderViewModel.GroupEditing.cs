@@ -73,7 +73,7 @@ public sealed partial class DiagramBuilderViewModel
         if (!CanEditGroups || !_canApply || !_groupRows.ContainsKey(row)) return false;
         int index = SourceIndex(row);
         return FlowchartMembership.Read(_currentSource).TryRenameGroup(index, title, out var edited)
-            ? AcceptGroupEdit(edited, index) : GroupFailure("Не удалось переименовать группу. Проверьте название и её идентификатор.");
+            ? AcceptGroupEdit(edited, index, row) : GroupFailure("Не удалось переименовать группу. Проверьте название и её идентификатор.");
     }
 
     /// <summary>Deletes a group wrapper from the current source, promoting its contents one level.</summary>
@@ -81,7 +81,7 @@ public sealed partial class DiagramBuilderViewModel
     {
         if (!CanEditGroups || !_canApply || row == FlowchartGroup.Root || !_groupRows.ContainsKey(row)) return false;
         return FlowchartMembership.Read(_currentSource).TryRemoveGroup(SourceIndex(row), out var edited, out int selected)
-            ? AcceptGroupEdit(edited, selected) : GroupFailure("Удаление отменено. Не удалось сохранить ссылки и стили остальных элементов.");
+            ? AcceptGroupEdit(edited, selected, row) : GroupFailure("Удаление отменено. Не удалось сохранить ссылки и стили остальных элементов.");
     }
 
     /// <summary>Whether a group can be dropped on the target without creating a cycle.</summary>
@@ -104,7 +104,7 @@ public sealed partial class DiagramBuilderViewModel
     {
         if (!CanMoveGroup(row, target)) return false;
         return FlowchartMembership.Read(_currentSource).TryMoveGroup(SourceIndex(row), SourceIndex(target), out var edited, out int selected)
-            ? AcceptGroupEdit(edited, selected) : GroupFailure("Перенос группы отменён. Не удалось сохранить порядок связей и оформление схемы.");
+            ? AcceptGroupEdit(edited, selected, row) : GroupFailure("Перенос группы отменён. Не удалось сохранить порядок связей и оформление схемы.");
     }
 
     private bool GroupFailure(string message)
@@ -113,7 +113,7 @@ public sealed partial class DiagramBuilderViewModel
         return false;
     }
 
-    private bool AcceptGroupEdit(string edited, int selected)
+    private bool AcceptGroupEdit(string edited, int selected, int previousGroup)
     {
         if (edited == _currentSource) { GroupMessage = ""; return true; }
         var parsed = FlowchartSource.Read(edited);
@@ -126,10 +126,7 @@ public sealed partial class DiagramBuilderViewModel
             _placements.Clear();
             _newGroups.Clear();
             RefreshCanvas(parsed.Graph);
-            _selectedGroup = FlowchartGroup.Root;
-            GroupRoots[0].Children.Clear();
-            _groupRows.Clear();
-            SeedGroups();
+            RebuildGroupTree();
             _currentSource = edited;
         }
         finally { _refreshingGroups = _coercing = false; }
@@ -137,13 +134,22 @@ public sealed partial class DiagramBuilderViewModel
         SelectGroup(selected);
         _groupRows[selected].RequestTreeFocus();
         GroupMessage = "";
+        RecordEdit(BuildGraph(), previousGroup);
         NotifySourceChanged();
         return true;
     }
 
+    private void RebuildGroupTree()
+    {
+        _selectedGroup = FlowchartGroup.Root;
+        GroupRoots[0].Children.Clear();
+        _groupRows.Clear();
+        SeedGroups();
+    }
+
     // Preserve positions and the node presenters used by drag/selection. Removing group endpoints
     // can expose a formerly opaque edge chain, so refresh its new editable nodes and global origins.
-    private void RefreshCanvas(DiagramGraph graph)
+    private void RefreshCanvas(DiagramGraph graph, DiagramState? history = null)
     {
         var ids = graph.Nodes.Select(n => n.Id).ToHashSet();
         foreach (var old in Nodes.Where(n => !ids.Contains(n.Id)).ToList())
@@ -156,20 +162,34 @@ public sealed partial class DiagramBuilderViewModel
         foreach (var n in graph.Nodes)
         {
             if (byId.TryGetValue(n.Id, out var known)) { known.Label = n.Label; known.Shape = n.Shape; continue; }
-            var (x, y) = NextSpot();
+            var (x, y) = history is not null ? history.Positions[n.Id] : NextSpot();
             var node = new DiagramNodeViewModel(n.Id, n.Label, n.Shape, x, y);
             node.PropertyChanged += OnNodeChanged;
             Nodes.Add(node);
             byId.Add(n.Id, node);
         }
-        _edgeOrigins.Clear();
-        if (Edges.Select(e => e.ToDomain()).SequenceEqual(graph.Edges))
+        if (history is not null)
         {
-            for (int i = 0; i < Edges.Count; i++) _edgeOrigins.Add(Edges[i], i);
-            return;
+            for (int i = 0; i < graph.Nodes.Count; i++)
+            {
+                var node = byId[graph.Nodes[i].Id];
+                if (Nodes[i] != node) Nodes.Move(Nodes.IndexOf(node), i);
+                // A surviving node keeps any view-only drag made between undo and redo.
+                history.Positions[node.Id] = (node.X, node.Y);
+            }
         }
-        SelectedEdge = null;
-        foreach (var old in Edges.ToArray()) RemoveEdge(old);
-        SeedEdges(graph, byId);
+
+        if (!Edges.Select(e => e.ToDomain()).SequenceEqual(graph.Edges))
+        {
+            SelectedEdge = null;
+            foreach (var old in Edges.ToArray()) RemoveEdge(old);
+            SeedEdges(graph, byId);
+        }
+        _edgeOrigins.Clear();
+        for (int i = 0; i < Edges.Count; i++)
+        {
+            int? origin = history is null ? i : history.EdgeOrigins[i];
+            if (origin.HasValue) _edgeOrigins.Add(Edges[i], origin.Value);
+        }
     }
 }

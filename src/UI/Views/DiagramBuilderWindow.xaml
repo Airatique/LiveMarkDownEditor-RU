@@ -5,6 +5,9 @@
         xmlns:vm="clr-namespace:UI.ViewModels"
         Title="Конструктор схем"
         controls:DialogCloser.DialogResult="{Binding DialogResult}"
+        controls:DiagramHistoryKeys.Enabled="True"
+        controls:DiagramHistoryKeys.UndoCommand="{Binding UndoCommand}"
+        controls:DiagramHistoryKeys.RedoCommand="{Binding RedoCommand}"
         Width="1160" Height="700" MinWidth="820" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}"
@@ -24,7 +27,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Toolbar: add / delete, and the kind, direction, shape, and edge pickers. Every picker shows
+        <!-- Toolbar: history, add / delete, and the kind, direction, shape, and edge pickers. Every picker shows
              its terms as words; the shape and edge pickers offer the current Diagram Kind's own Shape
              Set and Edge Set (INV-070). -->
         <WrapPanel Grid.Row="0" Margin="0,0,0,10" IsEnabled="{Binding CanEditGraph}">
@@ -42,6 +45,14 @@
                 </Style>
             </WrapPanel.Resources>
 
+            <Button Content="Отменить действие" Command="{Binding UndoCommand}"
+                    Style="{StaticResource DialogButton}" Margin="0,0,8,0"
+                    ToolTip="Отменить действие (Ctrl+Z)"
+                    AutomationProperties.Name="Отменить действие" />
+            <Button Content="Повторить действие" Command="{Binding RedoCommand}"
+                    Style="{StaticResource DialogButton}" Margin="0,0,16,0"
+                    ToolTip="Повторить действие (Ctrl+Y)"
+                    AutomationProperties.Name="Повторить действие" />
             <Button Content="Добавить блок" Command="{Binding AddNodeCommand}"
                     Style="{StaticResource DialogButton}" Margin="0,0,8,0"
                     AutomationProperties.Name="Добавить блок" />

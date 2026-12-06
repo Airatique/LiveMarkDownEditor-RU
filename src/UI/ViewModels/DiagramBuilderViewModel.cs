@@ -67,6 +67,8 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
         ApplyGroupRenameCommand = new RelayCommand(ApplyGroupRename, () => IsRenamingGroup && ValidGroupTitle(EditedGroupTitle));
         CancelGroupRenameCommand = new RelayCommand(() => IsRenamingGroup = false);
         RemoveGroupCommand = new RelayCommand(() => { if (CanChangeSelectedGroup()) RemoveGroup(_selectedGroup); }, CanChangeSelectedGroup);
+        UndoCommand = new RelayCommand(() => StepHistory(redo: false), () => CanEditGraph && _historyCursor > 0);
+        RedoCommand = new RelayCommand(() => StepHistory(redo: true), () => CanEditGraph && _historyCursor < _history.Count);
         MoveSelectedToGroupCommand = new RelayCommand(
             () => { if (SelectedNode is { } node) MoveNodeToGroup(node, _selectedGroup); },
             () => CanEditGroups && SelectedNode is { } node && GroupOf(node) != _selectedGroup);
@@ -75,6 +77,7 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
         _direction = graph.Direction;
         Seed(graph);
         SeedGroups();
+        _historyState = CaptureDiagram(graph);
     }
 
     /// <summary>Whether the app is in dark theme, so the live Diagram Preview follows the editor palette.</summary>
@@ -118,17 +121,8 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
             try { CoerceToKind(); }
             finally { _coercing = false; }
             AllowConversion = false;
-            Raise(nameof(NodeShapes));
-            Raise(nameof(EdgeKinds));
-            Raise(nameof(HasFlowDirection));
-            Raise(nameof(ShowsGroups));
-            Raise(nameof(CanEditGroups));
             IsRenamingGroup = false;
-            RefreshGroupCommands();
-            AddGroupCommand.RaiseCanExecuteChanged();
-            MoveSelectedToGroupCommand.RaiseCanExecuteChanged();
-            Raise(nameof(SelectedNodeShape));
-            Raise(nameof(SelectedEdgeKind));
+            NotifyKindChanged();
             RaiseSource();
         }
     }
@@ -140,6 +134,20 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
     /// changes back.
     /// </summary>
     public bool HasFlowDirection => Kind.CarriesFlowDirection();
+
+    private void NotifyKindChanged()
+    {
+        Raise(nameof(NodeShapes));
+        Raise(nameof(EdgeKinds));
+        Raise(nameof(HasFlowDirection));
+        Raise(nameof(ShowsGroups));
+        Raise(nameof(CanEditGroups));
+        RefreshGroupCommands();
+        AddGroupCommand.RaiseCanExecuteChanged();
+        MoveSelectedToGroupCommand.RaiseCanExecuteChanged();
+        Raise(nameof(SelectedNodeShape));
+        Raise(nameof(SelectedEdgeKind));
+    }
 
     /// <summary>The direction the diagram flows. Changing it re-emits the source.</summary>
     public FlowDirection Direction
@@ -226,6 +234,7 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(node);
         node.X = x;
         node.Y = y;
+        if (_historyState.Positions.ContainsKey(node.Id)) _historyState.Positions[node.Id] = (x, y);
     }
 
     /// <summary>
@@ -380,7 +389,7 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
         Raise(e.PropertyName == nameof(DiagramEdgeViewModel.Kind) ? nameof(SelectedEdgeKind) : nameof(SelectedEdgeLabel));
     }
 
-    private void RaiseSource()
+    private void RaiseSource(bool recordHistory = true)
     {
         if (_coercing) return;
         var graph = BuildGraph();
@@ -400,6 +409,7 @@ public sealed partial class DiagramBuilderViewModel : ObservableObject
             var membership = FlowchartMembership.Read(_currentSource);
             _canApply = membership.TryApply(_newGroups, _placements, out _currentSource);
         }
+        if (recordHistory) RecordEdit(graph);
         NotifySourceChanged();
     }
 

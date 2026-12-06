@@ -60,7 +60,7 @@ public sealed partial class DiagramBuilderViewModel
         var root = GroupRoots[0];
         _groupRows.Add(root.Index, root);
         root.IsTarget = true;
-        foreach (var group in _membership.Map.Groups) AddGroupRow(group);
+        foreach (var group in _membership.Map.Groups.Concat(_newGroups)) AddGroupRow(group);
         foreach (var node in Nodes) _groupRows[GroupOf(node)].Children.Add(node);
         if (!_membership.Map.IsValid) GroupMessage = "Проверьте парность subgraph и end и уникальность идентификаторов групп.";
     }
@@ -110,11 +110,11 @@ public sealed partial class DiagramBuilderViewModel
         if (previous != group)
         {
             Place(node, group);
-            RaiseSource();
+            RaiseSource(recordHistory: false);
             if (!_canApply)
             {
                 Place(node, previous);
-                RaiseSource();
+                RaiseSource(recordHistory: false);
                 GroupMessage = "Перенос отменён. Конструктор не смог сохранить все связи и оформление этого блока.";
                 return false;
             }
@@ -124,6 +124,7 @@ public sealed partial class DiagramBuilderViewModel
         GroupMessage = "";
         SelectNode(node);
         SelectGroup(group);
+        if (previous != group) RecordEdit(BuildGraph(), previous);
         return true;
     }
 
@@ -139,16 +140,17 @@ public sealed partial class DiagramBuilderViewModel
         while (_flowchart?.ContainsIdentifier(id) == true || Nodes.Any(n => n.Id.Value == id) || _newGroups.Any(g => g.MermaidId == id));
         var group = new FlowchartGroup(_membership.Map.Groups.Count + _newGroups.Count, _selectedGroup, NewGroupTitle.Trim(), id);
         _newGroups.Add(group);
-        RaiseSource();
+        RaiseSource(recordHistory: false);
         if (!_canApply)
         {
             _newGroups.RemoveAt(_newGroups.Count - 1);
-            RaiseSource();
+            RaiseSource(recordHistory: false);
             GroupMessage = "Не удалось создать группу в этой схеме.";
             return;
         }
         AddGroupRow(group);
         SelectGroup(group.Index);
+        RecordEdit(BuildGraph(), group.ParentIndex);
         NewGroupTitle = "";
         GroupMessage = "";
     }

@@ -52,4 +52,17 @@ public sealed class DiagramBuilderGroupEditingTests
         vm.CancelCommand.Execute(null);
         vm.Result.ShouldBeNull();
     }
+
+    [Fact]
+    public void MovingAGroupRequestsKeyboardFocusOnTheMovedRowInTheRebuiltTree()
+    {
+        var vm = new DiagramBuilderViewModel(Input);
+        vm.MoveGroup(1, 2).ShouldBeTrue();
+        var destination = vm.GroupRoots[0].Children.OfType<DiagramGroupViewModel>().Single(g => g.Label.Contains("(T)"));
+        var moved = destination.Children.OfType<DiagramGroupViewModel>().Single();
+        moved.IsTarget.ShouldBeTrue();
+        moved.TreeFocusRequest.ShouldNotBeNull();
+        vm.SelectGroup(destination.Index);
+        moved.TreeFocusRequest.ShouldBeNull();
+    }
 }

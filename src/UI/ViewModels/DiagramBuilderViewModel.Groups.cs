@@ -10,15 +10,23 @@ public sealed class DiagramGroupViewModel(int index, string title, string path) 
     private bool _isTarget;
     private bool _isDropTarget;
     private bool _isTreeSelected;
+    private object? _treeFocusRequest;
     public int Index { get; } = index;
     public string Label { get; } = title;
     public string TreeAutomationId => "Group_" + Index;
     public string Path { get; } = path;
     public ObservableCollection<object> Children { get; } = [];
-    public bool IsTarget { get => _isTarget; internal set => Set(ref _isTarget, value); }
+    public bool IsTarget
+    {
+        get => _isTarget;
+        internal set { if (Set(ref _isTarget, value) && !value) TreeFocusRequest = null; }
+    }
     public bool IsDropTarget { get => _isDropTarget; internal set => Set(ref _isDropTarget, value); }
     /// <summary>Synchronises the hierarchy's keyboard selection after a structural edit.</summary>
     public bool IsTreeSelected { get => _isTreeSelected; set => Set(ref _isTreeSelected, value); }
+    /// <summary>Requests keyboard focus once the rebuilt hierarchy has created this row's container.</summary>
+    public object? TreeFocusRequest { get => _treeFocusRequest; private set => Set(ref _treeFocusRequest, value); }
+    internal void RequestTreeFocus() => TreeFocusRequest = new object();
 }
 
 public sealed partial class DiagramBuilderViewModel
@@ -75,7 +83,7 @@ public sealed partial class DiagramBuilderViewModel
         if (_refreshingGroups || !_groupRows.ContainsKey(index)) return;
         if (_selectedGroup != index || !selectGroupRow) IsRenamingGroup = false;
         _explicitGroup = selectGroupRow;
-        _groupRows[_selectedGroup].IsTarget = false;
+        if (_selectedGroup != index) _groupRows[_selectedGroup].IsTarget = false;
         _selectedGroup = index;
         _groupRows[index].IsTarget = true;
         if (selectGroupRow) _groupRows[index].IsTreeSelected = true;

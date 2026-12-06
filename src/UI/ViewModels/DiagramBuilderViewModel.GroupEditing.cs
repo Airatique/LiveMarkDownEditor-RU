@@ -135,6 +135,7 @@ public sealed partial class DiagramBuilderViewModel
         finally { _refreshingGroups = _coercing = false; }
         IsRenamingGroup = false;
         SelectGroup(selected);
+        _groupRows[selected].RequestTreeFocus();
         GroupMessage = "";
         NotifySourceChanged();
         return true;

@@ -147,6 +147,11 @@
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                 <Setter Property="AutomationProperties.AutomationId" Value="{Binding TreeAutomationId}" />
                                 <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsTarget, FallbackValue=False}" Value="True">
+                                        <Setter Property="controls:FocusOnRequest.Request" Value="{Binding TreeFocusRequest}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                             <HierarchicalDataTemplate DataType="{x:Type vm:DiagramGroupViewModel}" ItemsSource="{Binding Children}">
                                 <Border x:Name="GroupHeader" Padding="4,3" Background="Transparent" CornerRadius="2" ToolTip="{Binding Path}">

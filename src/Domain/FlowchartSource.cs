@@ -24,8 +24,8 @@ public sealed partial class FlowchartSource
     {
         _original = source;
         _header = lines[0];
-        var groups = FlowchartGroupMap.Read(lines).Groups.Where(g => g.MermaidId is not null)
-            .Select(g => g.MermaidId!).ToHashSet(StringComparer.Ordinal);
+        var map = FlowchartGroupMap.Read(lines);
+        var groups = map.Groups.Select(g => map.RuntimeId(g.Index)).ToHashSet(StringComparer.Ordinal);
         foreach (var statement in lines.Skip(1))
         {
             foreach (Match id in Identifiers().Matches(statement.Text)) _reserved.Add(id.Value);

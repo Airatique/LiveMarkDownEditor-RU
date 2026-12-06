@@ -25,11 +25,11 @@ public sealed partial class FlowchartMembership
             if (text == "end" || GroupStart().IsMatch(text) || MermaidDirection.TryReadStatement(text, out _)) continue;
             int scope = Map.ScopeOf(statement.Start);
             bool directive = FlowchartStyleDirectives.IsDirective(text);
-            var chain = directive ? null : FlowchartChain.Read(text);
-            var ids = chain?.Nodes.Select(n => n.Id).ToArray() ?? (directive ? null : FlowchartChain.ReadParallelMembers(text));
+            var chain = directive ? null : FlowchartChain.ReadEndpointLists(text);
+            var ids = chain?.Stages.SelectMany(stage => stage).Select(n => n.Id).ToArray();
             if (chain is not null)
                 foreach (var link in chain.Links) if (link.Id is { } id) _edgeIds.Add(id);
-            _lines.Add(new(statement, scope, ids, chain?.Links.Count == 0, directive));
+            _lines.Add(new(statement, scope, ids, ids?.Length == 1, directive));
         }
         var members = new Dictionary<int, HashSet<string>>();
         for (int i = 0; i < _lines.Count; i++)
@@ -44,6 +44,12 @@ public sealed partial class FlowchartMembership
             if (line.Scope == FlowchartGroup.Root || line.Members is null) continue;
             if (!members.TryGetValue(line.Scope, out var ids)) members[line.Scope] = ids = new(StringComparer.Ordinal);
             ids.UnionWith(line.Members);
+        }
+        // A nested declaration itself contributes its ID to the parent in Mermaid's parser.
+        foreach (var group in Map.Groups.Where(g => g.ParentIndex != FlowchartGroup.Root))
+        {
+            if (!members.TryGetValue(group.ParentIndex, out var ids)) members[group.ParentIndex] = ids = new(StringComparer.Ordinal);
+            ids.Add(Map.RuntimeId(group.Index));
         }
         foreach (int group in Map.CloseOrder)
             if (members.TryGetValue(group, out var ids))
@@ -139,20 +145,42 @@ public sealed partial class FlowchartMembership
             if (parent == FlowchartGroup.Root) InsertAtEnd(edits, body);
             else InsertBeforeEnd(edits, Map.EndOf(parent)!, body);
         }
+        string proposed = ApplyChanges(edits);
+        if (added.Count > 0 && Map.Groups.Any(g => g.MermaidId is null))
+        {
+            var children = Map.Groups.Concat(added).ToLookup(g => g.ParentIndex);
+            var order = GroupsUnder(FlowchartGroup.Root).ToList();
+            if (WithOriginalIds(proposed, order) is not { } pinned) return false;
+            proposed = pinned._source;
+
+            IEnumerable<int> GroupsUnder(int parent)
+            {
+                foreach (var group in children[parent])
+                {
+                    yield return group.Index;
+                    foreach (int child in GroupsUnder(group.Index)) yield return child;
+                }
+            }
+        }
+        source = proposed;
+        return true;
+    }
+
+    private string ApplyChanges(List<Change> edits)
+    {
         var result = new StringBuilder(_source);
         // At the same offset a replacement must run before an insertion. Reversing additions also
         // keeps a replay before a root append when the last original character closes a group.
         foreach (var edit in edits.AsEnumerable().Reverse().OrderByDescending(e => e.Start).ThenByDescending(e => e.Length))
             result.Remove(edit.Start, edit.Length).Insert(edit.Start, edit.Text);
-        source = result.ToString();
-        return true;
+        return result.ToString();
     }
 
     private bool ValidGroups(IReadOnlyList<FlowchartGroup> added)
     {
         if (added.Count == 0) return true;
         var used = new HashSet<string>(_edgeIds, StringComparer.Ordinal);
-        foreach (var group in Map.Groups) if (group.MermaidId is { } id) used.Add(id);
+        foreach (var group in Map.Groups) used.Add(Map.RuntimeId(group.Index));
         foreach (var line in _lines) if (line.Members is { } ids) used.UnionWith(ids);
         for (int i = 0; i < added.Count; i++)
         {
@@ -226,6 +254,12 @@ public sealed partial class FlowchartMembership
     {
         int pos = end.End;
         while (pos < _source.Length && _source[pos] is ' ' or '\t') pos++;
+        if (pos < _source.Length && _source[pos] == ';')
+        {
+            int after = pos + 1;
+            while (after < _source.Length && _source[after] is ' ' or '\t') after++;
+            if (_source.AsSpan(after).StartsWith("%%") && !_source.AsSpan(after).StartsWith("%%{")) pos = after;
+        }
         if (_source.AsSpan(pos).StartsWith("%%") && !_source.AsSpan(pos).StartsWith("%%{"))
             while (pos < _source.Length && _source[pos] is not ('\r' or '\n')) pos++;
         string prefix = LinePrefix(end.Start);

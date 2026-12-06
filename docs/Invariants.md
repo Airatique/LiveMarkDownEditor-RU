@@ -2838,6 +2838,11 @@ and tested.
 - Preview and Insert use the same source. Moving within a group or cancelling the builder does not rewrite a document. Ambiguous changes preserve the last valid graph. Reopening the document restores the same memberships as Mermaid.
 - **Tested by:** `FlowchartGroupMapTests`, `FlowchartMembershipTests` and `DiagramBuilderGroupTests`.
 
+### INV-103 — Editing a Flowchart Group
+- Renaming changes its displayed title and keeps its Mermaid identity and references. Removing a group unwraps it: direct nodes and child groups move to its parent, its local direction and group-specific references are removed, and surviving edges retain their styles.
+- Moving a group changes its parent with the whole subtree intact. The diagram root is a destination only. Self-drops and cycles are rejected. Commands compose with pending node and edge edits and leave the last valid source intact on rejection or cancellation.
+- **Tested by:** `FlowchartGroupEditingTests`, `FlowchartGroupReferencesTests` and `DiagramBuilderGroupEditingTests`.
+
 <!--
 Add new invariants above using the next INV-### number. Never reuse a retired number.
 Every invariant MUST have at least one corresponding test before it is considered done.

@@ -91,7 +91,7 @@
                 <ColumnDefinition Width="0.8*" MinWidth="210" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Width="218" Margin="0,0,6,0" Padding="8"
+            <Border Grid.Column="0" Width="234" Margin="0,0,6,0" Padding="8"
                     Background="{DynamicResource EditorBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                     Visibility="{Binding ShowsGroups, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <DockPanel>
@@ -101,11 +101,40 @@
                                    TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,5" />
                         <Button Content="Переместить блок сюда" Command="{Binding MoveSelectedToGroupCommand}"
                                 Style="{StaticResource DialogButton}" AutomationProperties.AutomationId="MoveToGroup" />
-                        <TextBox Margin="0,8,0,3" Padding="4,3" controls:Watermark.Text="Название группы"
-                                 Text="{Binding NewGroupTitle, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="Название группы" />
-                        <Button Content="Создать группу" Command="{Binding AddGroupCommand}"
-                                Style="{StaticResource DialogButton}" AutomationProperties.Name="Создать группу" />
+                        <StackPanel Margin="0,8,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRenamingGroup}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBox Margin="0,0,0,3" Padding="4,3" controls:Watermark.Text="Название группы"
+                                     Text="{Binding NewGroupTitle, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Название группы" />
+                            <Button Content="Создать группу" Command="{Binding AddGroupCommand}"
+                                    Style="{StaticResource DialogButton}" AutomationProperties.Name="Создать группу" />
+                            <UniformGrid Rows="1" Margin="0,5,0,0">
+                                <Button Content="Переименовать" Command="{Binding BeginGroupRenameCommand}" Margin="0,0,2,0"
+                                        Style="{StaticResource DialogButton}" Padding="3,4" ToolTip="Переименовать выбранную группу (F2)" />
+                                <Button Content="Удалить группу" Command="{Binding RemoveGroupCommand}" Margin="2,0,0,0"
+                                        Style="{StaticResource DialogButton}" Padding="3,4" ToolTip="Блоки и подгруппы перейдут на уровень выше. Связи с самой группой будут удалены." />
+                            </UniformGrid>
+                        </StackPanel>
+                        <StackPanel Margin="0,8,0,0" Visibility="{Binding IsRenamingGroup, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBox Margin="0,0,0,3" Padding="4,3" controls:FocusOnVisible.Enabled="True" AutomationProperties.Name="Новое название группы"
+                                     Text="{Binding EditedGroupTitle, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding ApplyGroupRenameCommand}" />
+                                    <KeyBinding Key="Escape" Command="{Binding CancelGroupRenameCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <UniformGrid Rows="1">
+                                <Button Content="Применить" Command="{Binding ApplyGroupRenameCommand}" Style="{StaticResource DialogButton}" Margin="0,0,2,0" />
+                                <Button Content="Отменить" Command="{Binding CancelGroupRenameCommand}" Style="{StaticResource DialogButton}" Margin="2,0,0,0" />
+                            </UniformGrid>
+                        </StackPanel>
                     </StackPanel>
                     <controls:DiagramGroupTree ItemsSource="{Binding GroupRoots}" AllowDrop="True"
                               IsEnabled="{Binding CanEditGroups}" Background="{DynamicResource EditorBackgroundBrush}"
@@ -113,6 +142,7 @@
                         <controls:DiagramGroupTree.Resources>
                             <Style TargetType="TreeViewItem">
                                 <Setter Property="IsExpanded" Value="True" />
+                                <Setter Property="IsSelected" Value="{Binding IsTreeSelected, Mode=TwoWay}" />
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                 <Setter Property="AutomationProperties.AutomationId" Value="{Binding TreeAutomationId}" />
@@ -184,7 +214,7 @@
                         AutomationProperties.Name="Вставить схему" />
             </StackPanel>
             <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
-                       Text="Перетащите блок на название группы, чтобы поместить его туда. На холсте тяните за точку блока для связи. Двойной щелчок меняет подпись." />
+                       Text="Перетащите блок или группу на название группы назначения. На холсте тяните за точку блока для связи. Двойной щелчок меняет подпись блока." />
         </DockPanel>
     </Grid>
 </Window>

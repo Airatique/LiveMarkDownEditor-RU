@@ -44,6 +44,10 @@ public sealed class DiagramNodeViewModel : ObservableObject
     /// <summary>Stable automation ID for the node in the builder's group tree.</summary>
     public string TreeAutomationId => "Node_" + Id.Value;
 
+    private bool _isTreeSelected;
+    /// <summary>Selection in the group tree, independent of the canvas selection.</summary>
+    public bool IsTreeSelected { get => _isTreeSelected; set => Set(ref _isTreeSelected, value); }
+
     /// <summary>The Node Label shown in the box.</summary>
     public string Label
     {

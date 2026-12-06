@@ -19,6 +19,7 @@ public sealed partial class FlowchartGroupMap
     private readonly IReadOnlyList<FlowchartStatement> _opens;
     private readonly IReadOnlyList<FlowchartStatement?> _ends;
     private readonly Dictionary<int, int> _scopes;
+    private readonly string[] _runtimeIds;
 
     private FlowchartGroupMap(
         IReadOnlyList<FlowchartGroup> groups,
@@ -33,13 +34,24 @@ public sealed partial class FlowchartGroupMap
         _opens = opens;
         _ends = ends;
         _scopes = scopes;
+        _runtimeIds = new string[groups.Count];
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        for (int ordinal = 0; ordinal < closeOrder.Count; ordinal++)
+        {
+            var group = groups[closeOrder[ordinal]];
+            // Mermaid counts every closing group, including those with an explicit ID.
+            string id = group.MermaidId ?? (group.Title.Any(char.IsWhiteSpace) || opens[group.Index].Text == "subgraph"
+                ? "subGraph" + ordinal : group.Title);
+            _runtimeIds[group.Index] = id;
+            isValid &= known.Add(id);
+        }
         IsValid = isValid;
     }
 
     /// <summary>The Flowchart Groups in opening/preorder, with stable per-opening indices.</summary>
     public IReadOnlyList<FlowchartGroup> Groups { get; }
 
-    /// <summary>Whether every group is closed, every <c>end</c> is matched, and explicit IDs are unique.</summary>
+    /// <summary>Whether every group is closed, every <c>end</c> is matched, and effective Mermaid IDs are unique.</summary>
     public bool IsValid { get; }
 
     /// <summary>The known group indices in the order Mermaid closes them.</summary>
@@ -104,6 +116,8 @@ public sealed partial class FlowchartGroupMap
     internal FlowchartStatement? EndOf(int groupIndex) => _ends[groupIndex];
 
     internal FlowchartStatement OpenOf(int groupIndex) => _opens[groupIndex];
+
+    internal string RuntimeId(int groupIndex) => _runtimeIds[groupIndex] ?? Groups[groupIndex].MermaidId ?? "";
 
     private static FlowchartGroup ReadGroup(string text, int index, int parentIndex)
     {

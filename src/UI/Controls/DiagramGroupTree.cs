@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using UI.ViewModels;
@@ -9,25 +10,34 @@ namespace UI.Controls;
 /// <summary>Translates tree selection, keyboard navigation and native WPF drops into builder commands.</summary>
 public sealed class DiagramGroupTree : TreeView
 {
-    private const string NodeFormat = "LiveMarkDownEditor.FlowchartNode";
-    private DiagramNodeViewModel? _pressed, _dragging;
-    private DiagramNodeViewModel? _keyboardNode;
+    private const string ItemFormat = "LiveMarkDownEditor.FlowchartItem";
+    private object? _pressed, _dragging, _keyboardItem;
     private DiagramGroupViewModel? _highlight;
     private Point _start;
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
-        if (e.Key == Key.Escape) _keyboardNode = null;
-        if (Keyboard.Modifiers != ModifierKeys.Control || DataContext is not DiagramBuilderViewModel builder) return;
-        if (e.Key == Key.X && SelectedItem is DiagramNodeViewModel node)
+        if (e.Key == Key.Escape) _keyboardItem = null;
+        if (DataContext is not DiagramBuilderViewModel builder) return;
+        if (Keyboard.Modifiers == ModifierKeys.None && SelectedItem is DiagramGroupViewModel selected)
         {
-            _keyboardNode = node;
+            if (e.Key == Key.Delete) { builder.RemoveGroup(selected.Index); e.Handled = true; }
+            if (e.Key == Key.F2 && builder.BeginGroupRenameCommand.CanExecute(null))
+            {
+                builder.BeginGroupRenameCommand.Execute(null);
+                e.Handled = true;
+            }
+        }
+        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        if (e.Key == Key.X && IsMovable(SelectedItem))
+        {
+            _keyboardItem = SelectedItem;
             e.Handled = true;
         }
-        if (e.Key == Key.V && _keyboardNode is not null && SelectedItem is DiagramGroupViewModel group)
+        if (e.Key == Key.V && _keyboardItem is not null && SelectedItem is DiagramGroupViewModel group)
         {
-            if (builder.MoveNodeToGroup(_keyboardNode, group.Index)) _keyboardNode = null;
+            if (Move(builder, _keyboardItem, group)) _keyboardItem = null;
             e.Handled = true;
         }
     }
@@ -45,16 +55,18 @@ public sealed class DiagramGroupTree : TreeView
         if (row is DiagramNodeViewModel node)
         {
             builder.SelectNode(node);
-            builder.SelectGroup(builder.GroupOf(node));
+            builder.SelectGroup(builder.GroupOf(node), selectGroupRow: false);
         }
     }
 
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseLeftButtonDown(e);
+        _pressed = null;
+        if (FindAncestor<ToggleButton>(e.OriginalSource as DependencyObject) is not null) return;
         var item = FindAncestor<TreeViewItem>(e.OriginalSource as DependencyObject);
         SelectRow(item?.Header);
-        _pressed = item?.Header as DiagramNodeViewModel;
+        if (IsMovable(item?.Header)) _pressed = item!.Header;
         _start = e.GetPosition(this);
     }
 
@@ -63,20 +75,25 @@ public sealed class DiagramGroupTree : TreeView
         base.OnPreviewMouseMove(e);
         if (e.LeftButton != MouseButtonState.Pressed) { _pressed = null; return; }
         var delta = e.GetPosition(this) - _start;
-        if (_pressed is { } node && (Math.Abs(delta.X) >= SystemParameters.MinimumHorizontalDragDistance ||
+        if (_pressed is { } item && (Math.Abs(delta.X) >= SystemParameters.MinimumHorizontalDragDistance ||
                                     Math.Abs(delta.Y) >= SystemParameters.MinimumVerticalDragDistance))
         {
             _pressed = null;
-            DragNode(node);
+            DragItem(item);
             e.Handled = true;
         }
     }
 
-    internal void DragNode(DiagramNodeViewModel node)
+    private static bool IsMovable(object? item) =>
+        item is DiagramNodeViewModel or DiagramGroupViewModel { Index: >= 0 };
+
+    internal void DragNode(DiagramNodeViewModel node) => DragItem(node);
+
+    private void DragItem(object item)
     {
-        if (DataContext is not DiagramBuilderViewModel { CanEditGroups: true } builder || !builder.Nodes.Contains(node)) return;
-        _dragging = node;
-        try { DragDrop.DoDragDrop(this, new DataObject(NodeFormat, node.Id.Value), DragDropEffects.Move); }
+        if (DataContext is not DiagramBuilderViewModel { CanEditGroups: true }) return;
+        _dragging = item;
+        try { DragDrop.DoDragDrop(this, new DataObject(ItemFormat, string.Empty), DragDropEffects.Move); }
         finally { _dragging = null; Highlight(null); }
     }
 
@@ -99,16 +116,28 @@ public sealed class DiagramGroupTree : TreeView
     {
         base.OnDrop(e);
         var group = Target(e);
-        e.Effects = _dragging is { } node && group is not null && DataContext is DiagramBuilderViewModel builder &&
-            builder.MoveNodeToGroup(node, group.Index) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Effects = _dragging is { } item && group is not null && DataContext is DiagramBuilderViewModel builder &&
+            Move(builder, item, group) ? DragDropEffects.Move : DragDropEffects.None;
         Highlight(null);
         e.Handled = true;
     }
 
-    private DiagramGroupViewModel? Target(DragEventArgs e) =>
-        _dragging is not null && e.Data.GetDataPresent(NodeFormat, false)
-            ? FindAncestor<TreeViewItem>(InputHitTest(e.GetPosition(this)) as DependencyObject)?.Header as DiagramGroupViewModel
-            : null;
+    private static bool Move(DiagramBuilderViewModel builder, object item, DiagramGroupViewModel target) =>
+        builder.IsCurrentGroup(target) && (item switch
+        {
+            DiagramNodeViewModel node => builder.MoveNodeToGroup(node, target.Index),
+            DiagramGroupViewModel group when builder.IsCurrentGroup(group) => builder.MoveGroup(group.Index, target.Index),
+            _ => false,
+        });
+
+    private DiagramGroupViewModel? Target(DragEventArgs e)
+    {
+        if (_dragging is null || !e.Data.GetDataPresent(ItemFormat, false) || DataContext is not DiagramBuilderViewModel builder)
+            return null;
+        var target = FindAncestor<TreeViewItem>(InputHitTest(e.GetPosition(this)) as DependencyObject)?.Header as DiagramGroupViewModel;
+        if (target is null || (_dragging is DiagramGroupViewModel group && !builder.CanMoveGroup(group.Index, target.Index))) return null;
+        return target;
+    }
 
     private void Highlight(DiagramGroupViewModel? group)
     {

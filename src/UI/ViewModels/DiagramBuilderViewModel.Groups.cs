@@ -9,6 +9,7 @@ public sealed class DiagramGroupViewModel(int index, string title, string path) 
 {
     private bool _isTarget;
     private bool _isDropTarget;
+    private bool _isTreeSelected;
     public int Index { get; } = index;
     public string Label { get; } = title;
     public string TreeAutomationId => "Group_" + Index;
@@ -16,11 +17,13 @@ public sealed class DiagramGroupViewModel(int index, string title, string path) 
     public ObservableCollection<object> Children { get; } = [];
     public bool IsTarget { get => _isTarget; internal set => Set(ref _isTarget, value); }
     public bool IsDropTarget { get => _isDropTarget; internal set => Set(ref _isDropTarget, value); }
+    /// <summary>Synchronises the hierarchy's keyboard selection after a structural edit.</summary>
+    public bool IsTreeSelected { get => _isTreeSelected; set => Set(ref _isTreeSelected, value); }
 }
 
 public sealed partial class DiagramBuilderViewModel
 {
-    private readonly FlowchartMembership _membership;
+    private FlowchartMembership _membership;
     private readonly List<FlowchartGroup> _newGroups = [];
     private readonly Dictionary<string, int> _placements = new(StringComparer.Ordinal);
     private readonly Dictionary<int, DiagramGroupViewModel> _groupRows = [];
@@ -67,13 +70,17 @@ public sealed partial class DiagramBuilderViewModel
     }
 
     /// <summary>Selects the destination for adding a node, adding a subgroup or moving the selected node.</summary>
-    public void SelectGroup(int index)
+    public void SelectGroup(int index, bool selectGroupRow = true)
     {
-        if (!_groupRows.ContainsKey(index)) return;
+        if (_refreshingGroups || !_groupRows.ContainsKey(index)) return;
+        if (_selectedGroup != index || !selectGroupRow) IsRenamingGroup = false;
+        _explicitGroup = selectGroupRow;
         _groupRows[_selectedGroup].IsTarget = false;
         _selectedGroup = index;
         _groupRows[index].IsTarget = true;
+        if (selectGroupRow) _groupRows[index].IsTreeSelected = true;
         Raise(nameof(TargetGroupPath));
+        RefreshGroupCommands();
         MoveSelectedToGroupCommand.RaiseCanExecuteChanged();
     }
 
@@ -112,7 +119,8 @@ public sealed partial class DiagramBuilderViewModel
         return true;
     }
 
-    private bool CanAddGroup() => CanEditGroups && !string.IsNullOrWhiteSpace(NewGroupTitle) && !NewGroupTitle.Any(char.IsControl);
+    private static bool ValidGroupTitle(string title) => !string.IsNullOrWhiteSpace(title) && !title.Any(char.IsControl);
+    private bool CanAddGroup() => CanEditGroups && ValidGroupTitle(NewGroupTitle);
 
     private void AddGroup()
     {

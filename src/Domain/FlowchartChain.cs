@@ -37,20 +37,20 @@ internal sealed partial record FlowchartChain(List<FlowchartNodeToken> Nodes, Li
         }
     }
 
-    // Parallel endpoints use the same node and link tokens but describe a Cartesian product.
-    // Membership needs only the endpoints and keeps the original statement intact for rendering.
-    internal static string[]? ReadParallelMembers(string text)
+    // Parallel endpoints use the same tokens but describe a Cartesian product.
+    internal static FlowchartEndpointLists? ReadEndpointLists(string text)
     {
-        if (!text.Contains('&')) return null;
-        var ids = new List<string>();
+        List<List<FlowchartNodeToken>> stages = [[]];
+        var links = new List<FlowchartLinkToken>();
         int pos = 0;
         while (ReadNode(text, ref pos) is { } node)
         {
-            ids.Add(node.Id);
+            stages[^1].Add(node);
             pos = SkipSpace(text, pos);
-            if (pos == text.Length) return ids.ToArray();
+            if (pos == text.Length) return new(stages, links);
             if (text[pos] == '&') pos++;
-            else if (ReadLink(text, ref pos) is null) break;
+            else if (ReadLink(text, ref pos) is { } link) { links.Add(link); stages.Add([]); }
+            else break;
             pos = SkipSpace(text, pos);
         }
         return null;
